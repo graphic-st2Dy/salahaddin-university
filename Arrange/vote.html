@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>دەنگدان - Discord یان WhatsApp</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #1e293b;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .question-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 0 0 18px 0;
+      color: #0f172a;
+    }
+
+    /* Platform Options (Discord & WhatsApp) */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .platform-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 12px;
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      background-color: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .platform-card:hover {
+      border-color: #cbd5e1;
+      background-color: #f1f5f9;
+    }
+
+    .platform-card.selected-discord {
+      border-color: #5865F2;
+      background-color: rgba(88, 101, 242, 0.08);
+      box-shadow: 0 4px 14px rgba(88, 101, 242, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .platform-card.selected-whatsapp {
+      border-color: #25D366;
+      background-color: rgba(37, 211, 102, 0.08);
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .platform-icon {
+      width: 54px;
+      height: 54px;
+    }
+
+    .platform-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* Stage Options */
+    .stage-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .stage-btn {
+      padding: 14px 10px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background-color: #f8fafc;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .stage-btn:hover {
+      border-color: #cbd5e1;
+      background-color: #f1f5f9;
+    }
+
+    .stage-btn.selected {
+      border-color: #910D2A;
+      background-color: #910D2A;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(145, 13, 42, 0.25);
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background-color: #910D2A;
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+      box-shadow: 0 6px 16px rgba(145, 13, 42, 0.25);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: #b31034;
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      background-color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    /* Already Voted State */
+    .voted-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 10px;
+    }
+
+    .check-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background-color: #dcfce7;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .voted-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 8px 0;
+    }
+
+    .voted-desc {
+      font-size: 0.98rem;
+      color: #475569;
+      margin: 0;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- Voting Form View -->
+    <div id="votingView">
+      <h2 class="question-title">کامیان هەڵدەبژێریت؟</h2>
+      <div class="platform-grid">
+        <!-- Discord Option -->
+        <div class="platform-card" id="optDiscord" data-platform="discord">
+          <svg class="platform-icon" viewBox="0 0 240 240" fill="none">
+            <circle cx="120" cy="120" r="120" fill="#5865F2"/>
+            <path d="M167.3 79.4C158.6 75.4 149.4 72.5 139.8 70.8C139.6 70.8 139.4 70.9 139.3 71.1C138.1 73.2 136.8 76 135.9 78.1C125.5 76.5 115.2 76.5 105 78.1C104.1 75.9 102.8 73.2 101.6 71.1C101.5 70.9 101.3 70.8 101.1 70.8C91.5 72.5 82.3 75.4 73.6 79.4C73.5 79.4 73.4 79.5 73.4 79.6C55.9 105.7 51.1 131.2 53.5 156.3C53.5 156.5 53.6 156.6 53.7 156.7C65.2 165.1 76.3 170.2 87.2 173.6C87.4 173.7 87.6 173.6 87.7 173.4C90.3 169.9 92.6 166.1 94.6 162.1C94.7 161.9 94.6 161.6 94.4 161.5C90.7 160.1 87.2 158.4 83.8 156.5C83.5 156.3 83.5 156 83.8 155.8C84.5 155.3 85.2 154.7 85.9 154.2C86.1 154.1 86.3 154 86.5 154.1C108.4 164.1 132.1 164.1 153.7 154.1C153.9 154 154.1 154.1 154.3 154.2C155 154.7 155.7 155.3 156.4 155.8C156.7 156 156.7 156.3 156.4 156.5C153 158.5 149.5 160.2 145.8 161.5C145.6 161.6 145.5 161.9 145.6 162.1C147.6 166.1 149.9 169.9 152.5 173.4C152.6 173.6 152.8 173.7 153 173.6C164 170.2 175.1 165.1 186.6 156.7C186.7 156.6 186.8 156.5 186.8 156.3C189.6 127.3 182.2 102 167.5 79.6C167.5 79.5 167.4 79.4 167.3 79.4ZM98.5 140.9C91.9 140.9 86.5 134.9 86.5 127.5C86.5 120.1 91.8 114.1 98.5 114.1C105.2 114.1 110.6 120.2 110.5 127.5C110.5 134.9 105.1 140.9 98.5 140.9ZM142.5 140.9C135.9 140.9 130.5 134.9 130.5 127.5C130.5 120.1 135.8 114.1 142.5 114.1C149.2 114.1 154.6 120.2 154.5 127.5C154.5 134.9 149.2 140.9 142.5 140.9Z" fill="white"/>
+          </svg>
+          <span class="platform-name">Discord</span>
+        </div>
+
+        <!-- WhatsApp Option -->
+        <div class="platform-card" id="optWhatsapp" data-platform="whatsapp">
+          <svg class="platform-icon" viewBox="0 0 240 240" fill="none">
+            <circle cx="120" cy="120" r="120" fill="#25D366"/>
+            <path d="M168.4 71.4C155.5 58.5 138.3 51.4 120.1 51.4C82.4 51.4 51.7 82.1 51.7 119.8C51.7 131.9 54.8 143.7 60.8 154.1L51.1 189.6L87.4 180.1C97.4 185.6 108.6 188.5 120.1 188.5C157.8 188.5 188.5 157.8 188.5 120.1C188.5 101.8 181.4 84.6 168.4 71.4ZM120.1 176.9C109.9 176.9 99.9 174.1 91.1 168.9L89 167.7L67.5 173.3L73.2 152.3L71.9 150.2C66.2 141.1 63.2 130.6 63.2 119.8C63.2 88.4 88.7 62.9 120.1 62.9C135.3 62.9 149.6 68.8 160.3 79.6C171.1 90.3 177 104.6 177 119.8C177 151.3 151.5 176.9 120.1 176.9ZM151.3 134.3C149.6 133.4 141.2 129.3 139.6 128.7C138.1 128.1 136.9 127.9 135.8 129.6C134.7 131.3 131.4 135.2 130.4 136.3C129.4 137.5 128.4 137.6 126.7 136.8C125 135.9 119.5 134.1 112.9 128.3C107.8 123.7 104.3 118.1 103.3 116.4C102.3 114.7 103.2 113.8 104.1 112.9C104.9 112.1 105.8 110.9 106.7 109.9C107.6 108.9 107.9 108.2 108.4 107C109 105.9 108.7 104.9 108.3 104C107.9 103.2 104.5 94.8 103.1 91.4C101.7 88.1 100.3 88.6 99.3 88.5C98.3 88.5 97.2 88.4 96.1 88.4C94.9 88.4 93.1 88.8 91.5 90.6C89.9 92.3 85.5 96.4 85.5 104.8C85.5 113.2 91.6 121.3 92.5 122.4C93.4 123.6 104.5 140.8 121.6 148.2C125.7 150 128.9 151 131.3 151.8C135.4 153.1 139.1 152.9 142.1 152.5C145.4 152 152.2 148.4 153.6 144.4C155 140.4 155 137 154.6 136.3C154.2 135.6 153 135.1 151.3 134.3Z" fill="white"/>
+          </svg>
+          <span class="platform-name">WhatsApp</span>
+        </div>
+      </div>
+
+      <h2 class="question-title">لە چ قۆناغێکیت؟</h2>
+      <div class="stage-list">
+        <button type="button" class="stage-btn" data-stage="1">قۆناغی یەکەم</button>
+        <button type="button" class="stage-btn" data-stage="2">قۆناغی دووەم</button>
+        <button type="button" class="stage-btn" data-stage="3">قۆناغی سێیەم</button>
+        <button type="button" class="stage-btn" data-stage="4">قۆناغی چوارەم</button>
+      </div>
+
+      <button type="button" id="submitBtn" class="submit-btn">ناردنی دەنگ</button>
+      <div id="errorMsg" class="error-msg"></div>
+    </div>
+
+    <!-- Already Voted View -->
+    <div id="votedView" class="voted-state">
+      <div class="check-circle">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h2 class="voted-title">دەنگەکەت تۆمارکرا!</h2>
+      <p class="voted-desc">سوپاس بۆ بەشداریکردنت. تۆ پێشتر دەنگت داوە و ناتوانیت دووبارە دەنگ بدەیتەوە.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-YOUR_ACTUAL_API_KEY",
+      authDomain: "cognito-f1f7b.firebaseapp.com",
+      databaseURL: "https://cognito-f1f7b-default-rtdb.firebaseio.com/",
+      projectId: "cognito-f1f7b",
+      storageBucket: "cognito-f1f7b.firebasestorage.app",
+      messagingSenderId: "506661532829",
+      appId: "1:506661532829:web:7a28aa874ba80871691074"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const STORAGE_VOTED_KEY = 'student_platform_poll_voted';
+    const STORAGE_UID_KEY = 'student_platform_poll_uid';
+
+    const votingView = document.getElementById('votingView');
+    const votedView = document.getElementById('votedView');
+    const optDiscord = document.getElementById('optDiscord');
+    const optWhatsapp = document.getElementById('optWhatsapp');
+    const stageButtons = document.querySelectorAll('.stage-btn');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    let selectedPlatform = null;
+    let selectedStage = null;
+
+    // Generate or retrieve hidden random user ID
+    function getHiddenUserId() {
+      let uid = localStorage.getItem(STORAGE_UID_KEY);
+      if (!uid) {
+        const randomPart = Math.random().toString(36).substring(2, 10);
+        const timePart = Date.now().toString(36);
+        uid = `voter_${timePart}_${randomPart}`;
+        localStorage.setItem(STORAGE_UID_KEY, uid);
+      }
+      return uid;
+    }
+
+    // Lock UI if user has already voted
+    function showVotedState() {
+      votingView.style.display = 'none';
+      votedView.style.display = 'flex';
+    }
+
+    if (localStorage.getItem(STORAGE_VOTED_KEY) === 'true') {
+      showVotedState();
+    } else {
+      getHiddenUserId();
+    }
+
+    // Platform selection handlers
+    optDiscord.addEventListener('click', () => {
+      selectedPlatform = 'discord';
+      optDiscord.classList.add('selected-discord');
+      optWhatsapp.classList.remove('selected-whatsapp');
+      errorMsg.textContent = '';
+    });
+
+    optWhatsapp.addEventListener('click', () => {
+      selectedPlatform = 'whatsapp';
+      optWhatsapp.classList.add('selected-whatsapp');
+      optDiscord.classList.remove('selected-discord');
+      errorMsg.textContent = '';
+    });
+
+    // Stage selection handlers
+    stageButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        stageButtons.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedStage = btn.getAttribute('data-stage');
+        errorMsg.textContent = '';
+      });
+    });
+
+    // Submit vote to Firebase under "votes/{hiddenUserId}"
+    submitBtn.addEventListener('click', async () => {
+      if (localStorage.getItem(STORAGE_VOTED_KEY) === 'true') {
+        showVotedState();
+        return;
+      }
+
+      if (!selectedPlatform && !selectedStage) {
+        errorMsg.textContent = 'تکایە سەرەتا یەکێک لە بەرنامەکان و قۆناغەکەت هەڵبژێرە.';
+        return;
+      }
+      if (!selectedPlatform) {
+        errorMsg.textContent = 'تکایە Discord یان WhatsApp هەڵبژێرە.';
+        return;
+      }
+      if (!selectedStage) {
+        errorMsg.textContent = 'تکایە قۆناغەکەت هەڵبژێرە.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'چاوەڕوان بە...';
+      errorMsg.textContent = '';
+
+      const voterId = getHiddenUserId();
+      const stageLabels = {
+        '1': 'قۆناغی یەکەم',
+        '2': 'قۆناغی دووەم',
+        '3': 'قۆناغی سێیەم',
+        '4': 'قۆناغی چوارەم'
+      };
+
+      try {
+        await set(ref(db, `votes/${voterId}`), {
+          platform: selectedPlatform,
+          stage: Number(selectedStage),
+          stageName: stageLabels[selectedStage],
+          timestamp: Date.now()
+        });
+
+        localStorage.setItem(STORAGE_VOTED_KEY, 'true');
+        showVotedState();
+      } catch (err) {
+        console.error(err);
+        errorMsg.textContent = 'هەڵەیەک ڕوویدا لە کاتی ناردندا، دووبارە هەوڵبدەرەوە.';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ناردنی دەنگ';
+      }
+    });
+  </script>
+
+</body>
+</html>
