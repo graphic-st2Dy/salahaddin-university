@@ -4,12 +4,18 @@
 <head>
   <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#910D2A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <title>home</title>
   <style>
-   * {
+  * {
       -webkit-user-drag: none; /* Prevent dragging elements */
       user-select: none;      /* Prevent text highlighting */
-   }
+  }
   body {
     display: flex;
     flex-direction: column;
@@ -90,7 +96,7 @@
     transition: ease 0.15s;
     user-select: none;
   }
-    .item-G{
+  .item-G{
     display: flex;
     height: 30vw;
     width: 40vw;
@@ -125,6 +131,7 @@
                     0 0 2vw rgba(191, 0, 40, 0.7);
     }
 }
+
   .item-l {
     display: flex;
     height: 30vw;
@@ -195,5 +202,14 @@
     </div>
     
   </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
