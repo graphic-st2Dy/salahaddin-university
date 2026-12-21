@@ -25,6 +25,19 @@
       --accent-soft: #eef2ff;
       --danger: #e11d48;
       --danger-soft: #fff1f2;
+
+      /* List themes */
+      --today: #dc2626;
+      --today-bg: #fef2f2;
+      --today-border: #fecaca;
+
+      --tomorrow: #7c3aed;
+      --tomorrow-bg: #f5f3ff;
+      --tomorrow-border: #ddd6fe;
+
+      --future: #2563eb;
+      --future-bg: #eff6ff;
+      --future-border: #bfdbfe;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,12 +47,12 @@
       background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 40px 16px;
+      padding: 32px 16px 48px;
       line-height: 1.5;
     }
 
     .container {
-      max-width: 560px;
+      max-width: 580px;
       margin: 0 auto;
     }
 
@@ -48,7 +61,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .brand {
@@ -89,11 +102,11 @@
     .progress-label {
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--today);
     }
 
     .progress-track {
-      width: 84px;
+      width: 90px;
       height: 6px;
       background: var(--border);
       border-radius: 999px;
@@ -104,13 +117,13 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: var(--today);
       border-radius: 999px;
       transition: width 0.25s ease;
     }
 
     main {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 20px;
@@ -119,8 +132,14 @@
 
     .add-form {
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      gap: 10px;
       margin-bottom: 18px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
     }
 
     .add-input {
@@ -150,13 +169,70 @@
       color: #fff;
       font-size: 0.875rem;
       font-weight: 600;
-      padding: 0 16px;
+      padding: 0 18px;
       cursor: pointer;
       transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
     }
 
     .btn-add:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-add:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .category-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .picker-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .cat-dot.today { background: var(--today); }
+    .cat-dot.tomorrow { background: var(--tomorrow); }
+    .cat-dot.future { background: var(--future); }
+
+    .cat-btn.active[data-category="today"] {
+      background: var(--today-bg);
+      border-color: var(--today);
+      color: var(--today);
+    }
+
+    .cat-btn.active[data-category="tomorrow"] {
+      background: var(--tomorrow-bg);
+      border-color: var(--tomorrow);
+      color: var(--tomorrow);
+    }
+
+    .cat-btn.active[data-category="future"] {
+      background: var(--future-bg);
+      border-color: var(--future);
+      color: var(--future);
+    }
 
     .filter-bar {
       display: flex;
@@ -166,7 +242,7 @@
       gap: 12px;
       border-bottom: 1px solid var(--border-soft);
       padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .tabs {
@@ -223,26 +299,141 @@
       text-decoration-color: #fda4af;
     }
 
+    .rollover-toast {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--today-bg);
+      border: 1px solid var(--today-border);
+      color: var(--today);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rollover-toast[hidden] { display: none; }
+
+    .toast-close {
+      border: none;
+      background: none;
+      color: var(--today);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .list-section {
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .list-section.today {
+      background: var(--today-bg);
+      border-color: var(--today-border);
+    }
+
+    .list-section.tomorrow {
+      background: var(--tomorrow-bg);
+      border-color: var(--tomorrow-border);
+    }
+
+    .list-section.future {
+      background: var(--future-bg);
+      border-color: var(--future-border);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .list-section.today .section-title { color: var(--today); }
+    .list-section.tomorrow .section-title { color: var(--tomorrow); }
+    .list-section.future .section-title { color: var(--future); }
+
+    .section-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .list-section.today .section-badge { color: var(--today); }
+    .list-section.tomorrow .section-badge { color: var(--tomorrow); }
+    .list-section.future .section-badge { color: var(--future); }
+
+    .section-hint {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      opacity: 0.8;
+    }
+
     ul.todo-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .todo-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-      transition: border-color 0.15s;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 11px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s, border-color 0.15s;
     }
 
-    .todo-item:hover { border-color: var(--border); }
+    .todo-item.dragging {
+      opacity: 0.55;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      border-color: var(--today);
+      z-index: 10;
+    }
+
+    .todo-item.drag-over {
+      border-top: 2px solid var(--today);
+    }
+
+    .drag-handle {
+      color: var(--text-muted);
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .drag-handle:active { cursor: grabbing; }
 
     .check-btn {
       width: 20px;
@@ -259,10 +450,21 @@
       transition: all 0.15s;
     }
 
-    .check-btn:hover { border-color: #818cf8; }
-    .check-btn.done {
-      border-color: var(--accent);
-      background: var(--accent);
+    .list-section.today .check-btn.done {
+      border-color: var(--today);
+      background: var(--today);
+      color: #fff;
+    }
+
+    .list-section.tomorrow .check-btn.done {
+      border-color: var(--tomorrow);
+      background: var(--tomorrow);
+      color: #fff;
+    }
+
+    .list-section.future .check-btn.done {
+      border-color: var(--future);
+      background: var(--future);
       color: #fff;
     }
 
@@ -282,14 +484,28 @@
 
     .actions {
       display: flex;
-      gap: 4px;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .move-select {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 5px;
+      cursor: pointer;
+      outline: none;
+      margin-right: 2px;
     }
 
     .icon-btn {
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 6px;
+      padding: 5px;
       border-radius: 8px;
       cursor: pointer;
       display: flex;
@@ -336,24 +552,14 @@
 
     .btn-cancel:hover { background: var(--border); }
 
-    .empty-state {
-      border: 1.5px dashed var(--border);
-      border-radius: 12px;
-      padding: 36px 16px;
+    .section-empty {
+      border: 1px dashed rgba(15, 23, 42, 0.14);
+      border-radius: 10px;
+      padding: 14px 12px;
       text-align: center;
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-
-    .empty-state button {
-      margin-top: 8px;
-      border: none;
-      background: none;
-      color: var(--accent);
       font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: underline;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.45);
     }
 
     footer {
@@ -363,10 +569,6 @@
       color: var(--text-muted);
     }
 
-    @media (min-width: 640px) {
-      .actions { opacity: 0; transition: opacity 0.15s; }
-      .todo-item:hover .actions, .todo-item:focus-within .actions { opacity: 1; }
-    }
     .install-banner {
       display: flex;
       align-items: center;
@@ -410,11 +612,11 @@
         </div>
         <div>
           <h1>My Tasks</h1>
-          <p class="subtitle">Auto-saved in your browser</p>
+          <p class="subtitle" id="dateSubtitle">Auto-saved in your browser</p>
         </div>
       </div>
       <div class="progress-box" id="progressBox">
-        <span class="progress-label" id="progressLabel">0% done</span>
+        <span class="progress-label" id="progressLabel">0% today</span>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
@@ -427,15 +629,34 @@
     </div>
 
     <main>
+      <div class="rollover-toast" id="rolloverToast" hidden>
+        <span id="rolloverMsg"></span>
+        <button type="button" class="toast-close" id="toastClose" aria-label="Dismiss">&times;</button>
+      </div>
+
       <form class="add-form" id="addForm">
-        <input
-          type="text"
-          class="add-input"
-          id="newTaskInput"
-          placeholder="What needs to be done?"
-          aria-label="New task"
-        />
-        <button type="submit" class="btn-add" id="addBtn" disabled>+ Add</button>
+        <div class="add-row">
+          <input
+            type="text"
+            class="add-input"
+            id="newTaskInput"
+            placeholder="What needs to be done?"
+            aria-label="New task"
+          />
+          <button type="submit" class="btn-add" id="addBtn" disabled>+ Add</button>
+        </div>
+        <div class="category-picker" role="group" aria-label="Select list">
+          <span class="picker-label">Add to:</span>
+          <button type="button" class="cat-btn active" data-category="today">
+            <span class="cat-dot today"></span> Today
+          </button>
+          <button type="button" class="cat-btn" data-category="tomorrow">
+            <span class="cat-dot tomorrow"></span> Tomorrow
+          </button>
+          <button type="button" class="cat-btn" data-category="future">
+            <span class="cat-dot future"></span> Future
+          </button>
+        </div>
       </form>
 
       <div class="filter-bar">
@@ -450,27 +671,84 @@
         </div>
       </div>
 
-      <ul class="todo-list" id="todoList"></ul>
-      <div class="empty-state" id="emptyState" hidden></div>
+      <div class="sections">
+        <section class="list-section today" aria-label="Today's tasks">
+          <div class="section-header">
+            <div class="section-title">
+              Today
+              <span class="section-badge" id="todayCount">0</span>
+            </div>
+            <span class="section-hint">Drag ⋮⋮ to prioritize</span>
+          </div>
+          <ul class="todo-list" id="todayList"></ul>
+          <div class="section-empty" id="todayEmpty" hidden></div>
+        </section>
+
+        <section class="list-section tomorrow" aria-label="Tomorrow's tasks">
+          <div class="section-header">
+            <div class="section-title">
+              Tomorrow
+              <span class="section-badge" id="tomorrowCount">0</span>
+            </div>
+            <span class="section-hint">Moves to Today tomorrow</span>
+          </div>
+          <ul class="todo-list" id="tomorrowList"></ul>
+          <div class="section-empty" id="tomorrowEmpty" hidden></div>
+        </section>
+
+        <section class="list-section future" aria-label="Future tasks">
+          <div class="section-header">
+            <div class="section-title">
+              Future
+              <span class="section-badge" id="futureCount">0</span>
+            </div>
+            <span class="section-hint">Anytime later</span>
+          </div>
+          <ul class="todo-list" id="futureList"></ul>
+          <div class="section-empty" id="futureEmpty" hidden></div>
+        </section>
+      </div>
     </main>
 
-    <footer>Tip: Double-click any task to edit it quickly.</footer>
+    <footer>Tip: Double-click any task to edit it. Drag Today's tasks by ⋮⋮ to sort priority.</footer>
   </div>
 
   <script>
     const STORAGE_KEY = 'daily-todos-standalone-v1';
+    const LAST_DATE_KEY = 'daily-todos-last-date-v1';
     const DEFAULT_TODOS = [
-      { id: '1', text: 'Click a circle to mark a task complete', completed: true },
-      { id: '2', text: 'Click the pencil icon to edit this task', completed: false },
-      { id: '3', text: 'Add a task above, then refresh to test saving', completed: false },
+      { id: '1', text: 'Drag this task by ⋮⋮ to set its priority for today', completed: false, category: 'today' },
+      { id: '2', text: 'This will automatically move to Today tomorrow', completed: false, category: 'tomorrow' },
+      { id: '3', text: 'Keep anytime ideas here for the future', completed: false, category: 'future' },
     ];
+
+    function getLocalDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate() {
+      return new Date().toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
 
     function loadTodos() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) {
+            return parsed.map((t) => ({
+              ...t,
+              category: ['today', 'tomorrow', 'future'].includes(t.category) ? t.category : 'today'
+            }));
+          }
         }
       } catch (e) {
         console.warn('Could not read saved tasks:', e);
@@ -488,26 +766,331 @@
 
     let todos = loadTodos();
     let filter = 'all';
+    let selectedCategory = 'today';
     let editingId = null;
 
     const addForm = document.getElementById('addForm');
     const newTaskInput = document.getElementById('newTaskInput');
     const addBtn = document.getElementById('addBtn');
-    const todoList = document.getElementById('todoList');
-    const emptyState = document.getElementById('emptyState');
+    const catButtons = document.querySelectorAll('.cat-btn');
     const activeCountText = document.getElementById('activeCountText');
     const clearCompletedBtn = document.getElementById('clearCompletedBtn');
     const progressBox = document.getElementById('progressBox');
     const progressLabel = document.getElementById('progressLabel');
     const progressFill = document.getElementById('progressFill');
     const tabButtons = document.querySelectorAll('.tab');
+    const dateSubtitle = document.getElementById('dateSubtitle');
+    const rolloverToast = document.getElementById('rolloverToast');
+    const rolloverMsg = document.getElementById('rolloverMsg');
+    const toastClose = document.getElementById('toastClose');
+
+    const lists = {
+      today: {
+        ul: document.getElementById('todayList'),
+        empty: document.getElementById('todayEmpty'),
+        badge: document.getElementById('todayCount'),
+        emptyText: 'No tasks for today.'
+      },
+      tomorrow: {
+        ul: document.getElementById('tomorrowList'),
+        empty: document.getElementById('tomorrowEmpty'),
+        badge: document.getElementById('tomorrowCount'),
+        emptyText: 'Nothing queued for tomorrow.'
+      },
+      future: {
+        ul: document.getElementById('futureList'),
+        empty: document.getElementById('futureEmpty'),
+        badge: document.getElementById('futureCount'),
+        emptyText: 'No future tasks yet.'
+      }
+    };
 
     const ICONS = {
+      grip: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>',
       check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-      pencil: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
-      trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+      pencil: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+      trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
       close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
     };
+
+    function checkDayRollover() {
+      const todayKey = getLocalDateKey();
+      const lastDate = localStorage.getItem(LAST_DATE_KEY);
+
+      dateSubtitle.textContent = formatDisplayDate() + ' · Auto-saved';
+
+      if (!lastDate) {
+        localStorage.setItem(LAST_DATE_KEY, todayKey);
+        return false;
+      }
+
+      if (lastDate < todayKey) {
+        let movedCount = 0;
+        todos = todos.map((t) => {
+          if (t.category === 'tomorrow') {
+            movedCount++;
+            return { ...t, category: 'today' };
+          }
+          return t;
+        });
+        localStorage.setItem(LAST_DATE_KEY, todayKey);
+        if (movedCount > 0) {
+          saveTodos();
+          rolloverMsg.textContent = `New day! Moved ${movedCount} ${movedCount === 1 ? 'task' : 'tasks'} from Tomorrow to Today.`;
+          rolloverToast.hidden = false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    toastClose.addEventListener('click', () => {
+      rolloverToast.hidden = true;
+    });
+
+    function reorderTodayTasks(draggedId, targetId) {
+      if (!draggedId || !targetId || draggedId === targetId) return;
+      const fromIndex = todos.findIndex((t) => t.id === draggedId);
+      const toIndex = todos.findIndex((t) => t.id === targetId);
+      if (fromIndex === -1 || toIndex === -1) return;
+
+      const updated = todos.slice();
+      const [moved] = updated.splice(fromIndex, 1);
+      const newToIndex = updated.findIndex((t) => t.id === targetId);
+      const insertIndex = fromIndex < toIndex ? newToIndex + 1 : newToIndex;
+      updated.splice(insertIndex, 0, moved);
+
+      todos = updated;
+      saveTodos();
+      render();
+    }
+
+    let draggedId = null;
+
+    function attachTodayDragHandlers(li, handle, todoId) {
+      // Desktop HTML5 drag & drop
+      li.draggable = true;
+
+      li.addEventListener('dragstart', (e) => {
+        if (editingId) {
+          e.preventDefault();
+          return;
+        }
+        draggedId = todoId;
+        li.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', todoId);
+      });
+
+      li.addEventListener('dragend', () => {
+        draggedId = null;
+        li.classList.remove('dragging');
+        document.querySelectorAll('.todo-item.drag-over').forEach((el) => el.classList.remove('drag-over'));
+      });
+
+      li.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (draggedId && draggedId !== todoId) {
+          li.classList.add('drag-over');
+        }
+      });
+
+      li.addEventListener('dragleave', () => {
+        li.classList.remove('drag-over');
+      });
+
+      li.addEventListener('drop', (e) => {
+        e.preventDefault();
+        li.classList.remove('drag-over');
+        if (draggedId && draggedId !== todoId) {
+          reorderTodayTasks(draggedId, todoId);
+        }
+      });
+
+      // Mobile touch drag & drop via grip handle
+      if (handle) {
+        let touchTargetId = null;
+
+        handle.addEventListener('touchstart', () => {
+          draggedId = todoId;
+          touchTargetId = null;
+          li.classList.add('dragging');
+        }, { passive: true });
+
+        handle.addEventListener('touchmove', (e) => {
+          if (!draggedId) return;
+          e.preventDefault();
+          const touch = e.touches[0];
+          const el = document.elementFromPoint(touch.clientX, touch.clientY);
+          const item = el ? el.closest('#todayList .todo-item') : null;
+
+          document.querySelectorAll('#todayList .todo-item.drag-over').forEach((node) => {
+            node.classList.remove('drag-over');
+          });
+
+          if (item && item.dataset.id && item.dataset.id !== draggedId) {
+            touchTargetId = item.dataset.id;
+            item.classList.add('drag-over');
+          } else {
+            touchTargetId = null;
+          }
+        }, { passive: false });
+
+        handle.addEventListener('touchend', () => {
+          li.classList.remove('dragging');
+          document.querySelectorAll('#todayList .todo-item.drag-over').forEach((node) => {
+            node.classList.remove('drag-over');
+          });
+          if (draggedId && touchTargetId && draggedId !== touchTargetId) {
+            reorderTodayTasks(draggedId, touchTargetId);
+          }
+          draggedId = null;
+          touchTargetId = null;
+        });
+      }
+    }
+
+    function createTodoElement(todo) {
+      const li = document.createElement('li');
+      li.className = 'todo-item';
+      li.dataset.id = todo.id;
+
+      let dragHandle = null;
+      if (todo.category === 'today' && editingId !== todo.id) {
+        dragHandle = document.createElement('span');
+        dragHandle.className = 'drag-handle';
+        dragHandle.title = 'Drag to reorder priority';
+        dragHandle.setAttribute('aria-label', 'Drag to reorder');
+        dragHandle.innerHTML = ICONS.grip;
+        li.appendChild(dragHandle);
+        attachTodayDragHandlers(li, dragHandle, todo.id);
+      }
+
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className = 'check-btn' + (todo.completed ? ' done' : '');
+      checkBtn.setAttribute('aria-label', todo.completed ? 'Mark as incomplete' : 'Mark as complete');
+      checkBtn.innerHTML = ICONS.check;
+      checkBtn.addEventListener('click', () => {
+        todos = todos.map((t) => t.id === todo.id ? { ...t, completed: !t.completed } : t);
+        saveTodos();
+        render();
+      });
+      li.appendChild(checkBtn);
+
+      if (editingId === todo.id) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'edit-input';
+        input.value = todo.text;
+        input.setAttribute('aria-label', 'Edit task text');
+
+        const commitEdit = () => {
+          const val = input.value.trim();
+          if (val) {
+            todos = todos.map((t) => t.id === todo.id ? { ...t, text: val } : t);
+            saveTodos();
+          }
+          editingId = null;
+          render();
+        };
+
+        const cancelEdit = () => {
+          editingId = null;
+          render();
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') commitEdit();
+          if (e.key === 'Escape') cancelEdit();
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-save';
+        saveBtn.setAttribute('aria-label', 'Save edit');
+        saveBtn.innerHTML = ICONS.check;
+        saveBtn.addEventListener('click', commitEdit);
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-cancel';
+        cancelBtn.setAttribute('aria-label', 'Cancel edit');
+        cancelBtn.innerHTML = ICONS.close;
+        cancelBtn.addEventListener('click', cancelEdit);
+
+        li.appendChild(input);
+        li.appendChild(saveBtn);
+        li.appendChild(cancelBtn);
+
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 0);
+      } else {
+        const span = document.createElement('span');
+        span.className = 'todo-text' + (todo.completed ? ' done' : '');
+        span.textContent = todo.text;
+        span.title = 'Double-click to edit';
+        span.addEventListener('dblclick', () => {
+          editingId = todo.id;
+          render();
+        });
+        li.appendChild(span);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const moveSelect = document.createElement('select');
+        moveSelect.className = 'move-select';
+        moveSelect.setAttribute('aria-label', 'Move task to another list');
+        [
+          { val: 'today', label: 'Today' },
+          { val: 'tomorrow', label: 'Tomorrow' },
+          { val: 'future', label: 'Future' }
+        ].forEach((opt) => {
+          const option = document.createElement('option');
+          option.value = opt.val;
+          option.textContent = opt.label;
+          if (todo.category === opt.val) option.selected = true;
+          moveSelect.appendChild(option);
+        });
+        moveSelect.addEventListener('change', (e) => {
+          const newCat = e.target.value;
+          todos = todos.map((t) => t.id === todo.id ? { ...t, category: newCat } : t);
+          saveTodos();
+          render();
+        });
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'icon-btn';
+        editBtn.setAttribute('aria-label', 'Edit task');
+        editBtn.innerHTML = ICONS.pencil;
+        editBtn.addEventListener('click', () => {
+          editingId = todo.id;
+          render();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'icon-btn delete';
+        delBtn.setAttribute('aria-label', 'Delete task');
+        delBtn.innerHTML = ICONS.trash;
+        delBtn.addEventListener('click', () => {
+          todos = todos.filter((t) => t.id !== todo.id);
+          saveTodos();
+          render();
+        });
+
+        actions.appendChild(moveSelect);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        li.appendChild(actions);
+      }
+
+      return li;
+    }
 
     function render() {
       const activeCount = todos.filter((t) => !t.completed).length;
@@ -516,10 +1099,12 @@
       activeCountText.innerHTML = '<strong>' + activeCount + '</strong> ' + (activeCount === 1 ? 'task' : 'tasks') + ' left';
       clearCompletedBtn.hidden = completedCount === 0;
 
-      if (todos.length > 0) {
-        const pct = Math.round((completedCount / todos.length) * 100);
+      const todayTodos = todos.filter((t) => t.category === 'today');
+      if (todayTodos.length > 0) {
+        const todayDone = todayTodos.filter((t) => t.completed).length;
+        const pct = Math.round((todayDone / todayTodos.length) * 100);
         progressBox.hidden = false;
-        progressLabel.textContent = pct + '% done';
+        progressLabel.textContent = pct + '% today';
         progressFill.style.width = pct + '%';
       } else {
         progressBox.hidden = true;
@@ -531,145 +1116,38 @@
         btn.setAttribute('aria-selected', String(isActive));
       });
 
-      const filtered = todos.filter((t) => {
-        if (filter === 'active') return !t.completed;
-        if (filter === 'completed') return t.completed;
-        return true;
-      });
-
-      todoList.innerHTML = '';
-
-      if (filtered.length === 0) {
-        emptyState.hidden = false;
-        if (todos.length === 0) {
-          emptyState.textContent = 'No tasks yet. Add your first one above!';
-        } else {
-          emptyState.innerHTML = '';
-          const msg = document.createElement('p');
-          msg.textContent = 'No ' + filter + ' tasks right now.';
-          const showAll = document.createElement('button');
-          showAll.type = 'button';
-          showAll.textContent = 'Show all tasks';
-          showAll.addEventListener('click', () => {
-            filter = 'all';
-            render();
-          });
-          emptyState.appendChild(msg);
-          emptyState.appendChild(showAll);
-        }
-        return;
-      }
-
-      emptyState.hidden = true;
-
-      filtered.forEach((todo) => {
-        const li = document.createElement('li');
-        li.className = 'todo-item';
-
-        const checkBtn = document.createElement('button');
-        checkBtn.type = 'button';
-        checkBtn.className = 'check-btn' + (todo.completed ? ' done' : '');
-        checkBtn.setAttribute('aria-label', todo.completed ? 'Mark as incomplete' : 'Mark as complete');
-        checkBtn.innerHTML = ICONS.check;
-        checkBtn.addEventListener('click', () => {
-          todos = todos.map((t) => t.id === todo.id ? { ...t, completed: !t.completed } : t);
-          saveTodos();
-          render();
+      ['today', 'tomorrow', 'future'].forEach((cat) => {
+        const config = lists[cat];
+        const allInCat = todos.filter((t) => t.category === cat);
+        const filtered = allInCat.filter((t) => {
+          if (filter === 'active') return !t.completed;
+          if (filter === 'completed') return t.completed;
+          return true;
         });
-        li.appendChild(checkBtn);
 
-        if (editingId === todo.id) {
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.className = 'edit-input';
-          input.value = todo.text;
-          input.setAttribute('aria-label', 'Edit task text');
+        config.badge.textContent = allInCat.filter((t) => !t.completed).length;
+        config.ul.innerHTML = '';
 
-          const commitEdit = () => {
-            const val = input.value.trim();
-            if (val) {
-              todos = todos.map((t) => t.id === todo.id ? { ...t, text: val } : t);
-              saveTodos();
-            }
-            editingId = null;
-            render();
-          };
-
-          const cancelEdit = () => {
-            editingId = null;
-            render();
-          };
-
-          input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') commitEdit();
-            if (e.key === 'Escape') cancelEdit();
-          });
-
-          const saveBtn = document.createElement('button');
-          saveBtn.type = 'button';
-          saveBtn.className = 'btn-save';
-          saveBtn.setAttribute('aria-label', 'Save edit');
-          saveBtn.innerHTML = ICONS.check;
-          saveBtn.addEventListener('click', commitEdit);
-
-          const cancelBtn = document.createElement('button');
-          cancelBtn.type = 'button';
-          cancelBtn.className = 'btn-cancel';
-          cancelBtn.setAttribute('aria-label', 'Cancel edit');
-          cancelBtn.innerHTML = ICONS.close;
-          cancelBtn.addEventListener('click', cancelEdit);
-
-          li.appendChild(input);
-          li.appendChild(saveBtn);
-          li.appendChild(cancelBtn);
-
-          setTimeout(() => {
-            input.focus();
-            input.select();
-          }, 0);
+        if (filtered.length === 0) {
+          config.empty.hidden = false;
+          config.empty.textContent = allInCat.length === 0
+            ? config.emptyText
+            : `No ${filter} tasks here.`;
         } else {
-          const span = document.createElement('span');
-          span.className = 'todo-text' + (todo.completed ? ' done' : '');
-          span.textContent = todo.text;
-          span.title = 'Double-click to edit';
-          span.addEventListener('dblclick', () => {
-            editingId = todo.id;
-            render();
+          config.empty.hidden = true;
+          filtered.forEach((todo) => {
+            config.ul.appendChild(createTodoElement(todo));
           });
-          li.appendChild(span);
-
-          const actions = document.createElement('div');
-          actions.className = 'actions';
-
-          const editBtn = document.createElement('button');
-          editBtn.type = 'button';
-          editBtn.className = 'icon-btn';
-          editBtn.setAttribute('aria-label', 'Edit task');
-          editBtn.innerHTML = ICONS.pencil;
-          editBtn.addEventListener('click', () => {
-            editingId = todo.id;
-            render();
-          });
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'icon-btn delete';
-          delBtn.setAttribute('aria-label', 'Delete task');
-          delBtn.innerHTML = ICONS.trash;
-          delBtn.addEventListener('click', () => {
-            todos = todos.filter((t) => t.id !== todo.id);
-            saveTodos();
-            render();
-          });
-
-          actions.appendChild(editBtn);
-          actions.appendChild(delBtn);
-          li.appendChild(actions);
         }
-
-        todoList.appendChild(li);
       });
     }
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.dataset.category;
+        catButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
 
     newTaskInput.addEventListener('input', () => {
       addBtn.disabled = !newTaskInput.value.trim();
@@ -680,7 +1158,12 @@
       const text = newTaskInput.value.trim();
       if (!text) return;
       todos = [
-        { id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6), text, completed: false },
+        {
+          id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6),
+          text,
+          completed: false,
+          category: selectedCategory
+        },
         ...todos
       ];
       newTaskInput.value = '';
@@ -702,7 +1185,15 @@
       render();
     });
 
+    // Check rollover on load, on tab focus, and every minute
+    checkDayRollover();
     render();
+    window.addEventListener('focus', () => {
+      if (checkDayRollover()) render();
+    });
+    setInterval(() => {
+      if (checkDayRollover()) render();
+    }, 60000);
 
     // Register Service Worker so the app works offline & can be installed on Android
     if ('serviceWorker' in navigator) {
