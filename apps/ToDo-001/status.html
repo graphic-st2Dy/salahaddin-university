@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Task Status · My Tasks</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+
+      --today: #dc2626;
+      --today-bg: #fef2f2;
+      --tomorrow: #7c3aed;
+      --tomorrow-bg: #f5f3ff;
+      --future: #2563eb;
+      --future-bg: #eff6ff;
+      --missed: #b45309;
+      --missed-bg: #fffbeb;
+      --missed-border: #fde68a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-back:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .kpi-card.rate .kpi-value { color: var(--accent); }
+    .kpi-card.done .kpi-value { color: var(--success); }
+    .kpi-card.missed .kpi-value { color: var(--missed); }
+    .kpi-card.active .kpi-value { color: var(--text); }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .range-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .range-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .range-btn:hover { color: var(--text); }
+    .range-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      padding: 7px 10px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      white-space: nowrap;
+      z-index: 20;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.12s;
+    }
+
+    .chart-tooltip[hidden] { display: none; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .two-col .card { margin-bottom: 0; }
+
+    @media (max-width: 640px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      flex-shrink: 0;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .donut-total {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .donut-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .breakdown-list {
+      flex: 1;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .breakdown-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .breakdown-count {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .missed-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      border-radius: 11px;
+      padding: 10px 8px;
+      text-align: center;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .mini-stat.amber {
+      background: var(--missed-bg);
+      border-color: var(--missed-border);
+    }
+
+    .mini-stat-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .mini-stat.amber .mini-stat-val { color: var(--missed); }
+    .mini-stat-lbl {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .current-missed-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+
+    .current-missed-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--missed-bg);
+      border: 1px solid var(--missed-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+
+    .missed-reason-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--missed);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .event-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .event-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+    }
+
+    .event-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .event-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .event-badge.completed { background: var(--success-bg); color: var(--success); }
+    .event-badge.uncompleted { background: var(--surface-muted); color: var(--text-secondary); }
+    .event-badge.added { background: var(--future-bg); color: var(--future); }
+    .event-badge.missed_auto,
+    .event-badge.missed_manual { background: var(--missed-bg); color: var(--missed); }
+    .event-badge.restored { background: var(--tomorrow-bg); color: var(--tomorrow); }
+    .event-badge.moved,
+    .event-badge.edited,
+    .event-badge.rollover { background: var(--accent-soft); color: var(--accent); }
+    .event-badge.deleted,
+    .event-badge.cleared_completed { background: var(--danger-soft); color: var(--danger); }
+
+    .event-text {
+      font-size: 0.84rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .event-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .event-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 14px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: rgba(248, 250, 252, 0.7);
+    }
+
+    .data-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-tool:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-tool.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+    }
+
+    .toast[hidden] { display: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop[hidden] { display: none; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-confirm-danger {
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .btn-confirm-danger:hover { opacity: 0.92; }
+
+    footer {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="M7 16v-5"></path>
+            <path d="M12 16V8"></path>
+            <path d="M17 16v-3"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Task Status</h1>
+          <p class="subtitle" id="trackingSubtitle">Loading recorded data...</p>
+        </div>
+      </div>
+      <a href="index.html" class="btn-back" aria-label="Back to My Tasks">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+        Back to Tasks
+      </a>
+    </header>
+
+    <section class="kpi-grid" aria-label="Summary metrics">
+      <div class="kpi-card rate">
+        <div class="kpi-label">Completion Rate</div>
+        <div class="kpi-value" id="kpiRate">0%</div>
+        <div class="kpi-sub" id="kpiRateSub">Completed vs missed</div>
+      </div>
+      <div class="kpi-card done">
+        <div class="kpi-label">Completed</div>
+        <div class="kpi-value" id="kpiCompleted">0</div>
+        <div class="kpi-sub" id="kpiCompletedSub">0 done today</div>
+      </div>
+      <div class="kpi-card missed">
+        <div class="kpi-label">Missed</div>
+        <div class="kpi-value" id="kpiMissed">0</div>
+        <div class="kpi-sub" id="kpiMissedSub">0 auto · 0 manual</div>
+      </div>
+      <div class="kpi-card active">
+        <div class="kpi-label">Open Tasks</div>
+        <div class="kpi-value" id="kpiOpen">0</div>
+        <div class="kpi-sub" id="kpiOpenSub">0 for today</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Daily activity chart">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Daily Activity</h2>
+          <p class="card-desc" id="rangeSummary">Tasks added, completed, and missed per day</p>
+        </div>
+        <div class="range-tabs" role="tablist" aria-label="Date range">
+          <button type="button" class="range-btn active" data-range="7" role="tab" aria-selected="true">7D</button>
+          <button type="button" class="range-btn" data-range="14" role="tab" aria-selected="false">14D</button>
+          <button type="button" class="range-btn" data-range="30" role="tab" aria-selected="false">30D</button>
+          <button type="button" class="range-btn" data-range="all" role="tab" aria-selected="false">All</button>
+        </div>
+      </div>
+
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background: var(--future)"></span> Added</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: var(--success)"></span> Completed</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: var(--missed)"></span> Missed</span>
+      </div>
+
+      <div class="chart-wrap" id="chartWrap">
+        <div id="dailyChart"></div>
+        <div class="chart-tooltip" id="chartTooltip" hidden></div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="card" aria-label="Current tasks by list">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Current List Breakdown</h2>
+            <p class="card-desc">Active tasks right now</p>
+          </div>
+        </div>
+        <div class="donut-layout">
+          <div class="donut-box" id="donutBox"></div>
+          <div class="breakdown-list" id="breakdownList"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Missed tasks breakdown">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Missed Breakdown</h2>
+            <p class="card-desc">Auto-rollover vs manual &amp; restored</p>
+          </div>
+        </div>
+        <div class="missed-stats-grid">
+          <div class="mini-stat amber">
+            <div class="mini-stat-val" id="missedAutoVal">0</div>
+            <div class="mini-stat-lbl">Auto Rollover</div>
+          </div>
+          <div class="mini-stat amber">
+            <div class="mini-stat-val" id="missedManualVal">0</div>
+            <div class="mini-stat-lbl">Manual</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-val" id="restoredVal">0</div>
+            <div class="mini-stat-lbl">Restored</div>
+          </div>
+        </div>
+        <ul class="current-missed-list" id="currentMissedList"></ul>
+        <div class="empty-state" id="currentMissedEmpty" hidden>No active missed tasks right now.</div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Activity history log">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Activity Log</h2>
+          <p class="card-desc" id="eventCountDesc">Recorded events from My Tasks</p>
+        </div>
+      </div>
+      <div class="filter-pills" role="group" aria-label="Filter activity log">
+        <button type="button" class="pill active" data-event-filter="all">All</button>
+        <button type="button" class="pill" data-event-filter="completed">Completed</button>
+        <button type="button" class="pill" data-event-filter="missed">Missed</button>
+        <button type="button" class="pill" data-event-filter="added">Added</button>
+        <button type="button" class="pill" data-event-filter="restored">Restored</button>
+        <button type="button" class="pill" data-event-filter="deleted">Deleted</button>
+      </div>
+      <ul class="event-list" id="eventList"></ul>
+      <div class="empty-state" id="eventEmpty" hidden>No recorded events yet. Add, complete, or miss a task in My Tasks to start tracking.</div>
+    </section>
+
+    <section class="card" aria-label="Manage recorded data">
+      <div class="data-actions">
+        <div>
+          <h2 class="card-title">Backup &amp; Data</h2>
+          <p class="card-desc">Stored locally in this browser</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn-tool" id="exportBtn">Export JSON</button>
+          <button type="button" class="btn-tool" id="importBtn">Import JSON</button>
+          <input type="file" id="importFileInput" accept="application/json" hidden />
+          <button type="button" class="btn-tool danger" id="clearHistoryBtn">Clear History</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>Reads data directly from your browser's localStorage recorded by My Tasks.</footer>
+  </div>
+
+  <div class="modal-backdrop" id="clearModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+      <h3 id="clearModalTitle">Clear Recorded History?</h3>
+      <p>This removes your activity log and daily statistics. Your current tasks in Today, Tomorrow, Future, and Missed will stay untouched.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-tool" id="cancelClearBtn">Cancel</button>
+        <button type="button" class="btn-confirm-danger" id="confirmClearBtn">Clear History</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    const STORAGE_KEY = 'daily-todos-standalone-v1';
+    const HISTORY_KEY = 'daily-todos-history-v1';
+
+    let selectedRange = '7';
+    let eventFilter = 'all';
+    let toastTimer = null;
+
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatShortDate(key) {
+      return parseDateKey(key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function formatTimestamp(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.hidden = true;
+      }, 2800);
+    }
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not read todos:', e);
+      }
+      return [];
+    }
+
+    function loadHistory() {
+      const todayKey = getLocalDateKey();
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              version: 1,
+              startedAt: parsed.startedAt || todayKey,
+              dailyStats: parsed.dailyStats && typeof parsed.dailyStats === 'object' ? parsed.dailyStats : {},
+              events: Array.isArray(parsed.events) ? parsed.events : []
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read history:', e);
+      }
+      return {
+        version: 1,
+        startedAt: todayKey,
+        dailyStats: {},
+        events: []
+      };
+    }
+
+    function getDateKeysForRange(history, range) {
+      const todayKey = getLocalDateKey();
+      if (range === 'all') {
+        const keys = new Set(Object.keys(history.dailyStats));
+        keys.add(todayKey);
+        if (history.startedAt) keys.add(history.startedAt);
+        const sorted = Array.from(keys).sort();
+        if (sorted.length === 1) return sorted;
+        const start = parseDateKey(sorted[0]);
+        const end = parseDateKey(todayKey);
+        const out = [];
+        const cursor = new Date(start);
+        let guard = 0;
+        while (cursor <= end && guard < 180) {
+          out.push(getLocalDateKey(cursor));
+          cursor.setDate(cursor.getDate() + 1);
+          guard++;
+        }
+        return out;
+      }
+
+      const days = Number(range) || 7;
+      const out = [];
+      const end = new Date();
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(end);
+        d.setDate(end.getDate() - i);
+        out.push(getLocalDateKey(d));
+      }
+      return out;
+    }
+
+    function renderKPIs(todos, history) {
+      const todayKey = getLocalDateKey();
+      const allDays = Object.values(history.dailyStats);
+
+      const totalCompleted = allDays.reduce((s, d) => s + (d.completed || 0), 0);
+      const totalMissedAuto = allDays.reduce((s, d) => s + (d.missedAuto || 0), 0);
+      const totalMissedManual = allDays.reduce((s, d) => s + (d.missedManual || 0), 0);
+      const totalMissed = allDays.reduce((s, d) => s + (d.missed || 0), 0);
+      const totalRestored = allDays.reduce((s, d) => s + (d.restored || 0), 0);
+
+      const todayStats = history.dailyStats[todayKey] || { completed: 0 };
+      const outcomeDenom = totalCompleted + totalMissed;
+      const rate = outcomeDenom > 0 ? Math.round((totalCompleted / outcomeDenom) * 100) : 0;
+
+      const openTasks = todos.filter((t) => ['today', 'tomorrow', 'future'].includes(t.category) && !t.completed);
+      const openToday = openTasks.filter((t) => t.category === 'today').length;
+
+      document.getElementById('trackingSubtitle').textContent =
+        `Tracking since ${formatShortDate(history.startedAt || todayKey)} · ${history.events.length} ${history.events.length === 1 ? 'event' : 'events'} recorded`;
+
+      document.getElementById('kpiRate').textContent = outcomeDenom > 0 ? `${rate}%` : '—';
+      document.getElementById('kpiRateSub').textContent = outcomeDenom > 0
+        ? `${totalCompleted} done / ${totalMissed} missed`
+        : 'No outcomes recorded yet';
+
+      document.getElementById('kpiCompleted').textContent = totalCompleted;
+      document.getElementById('kpiCompletedSub').textContent = `${todayStats.completed || 0} done today`;
+
+      document.getElementById('kpiMissed').textContent = totalMissed;
+      document.getElementById('kpiMissedSub').textContent = `${totalMissedAuto} auto · ${totalMissedManual} manual`;
+
+      document.getElementById('kpiOpen').textContent = openTasks.length;
+      document.getElementById('kpiOpenSub').textContent = `${openToday} for today`;
+
+      document.getElementById('missedAutoVal').textContent = totalMissedAuto;
+      document.getElementById('missedManualVal').textContent = totalMissedManual;
+      document.getElementById('restoredVal').textContent = totalRestored;
+    }
+
+    function renderDailyChart(history) {
+      const keys = getDateKeysForRange(history, selectedRange);
+      const series = keys.map((k) => {
+        const d = history.dailyStats[k] || {};
+        return {
+          date: k,
+          label: formatShortDate(k),
+          added: d.added || 0,
+          completed: d.completed || 0,
+          missed: d.missed || 0
+        };
+      });
+
+      const sumAdded = series.reduce((s, x) => s + x.added, 0);
+      const sumCompleted = series.reduce((s, x) => s + x.completed, 0);
+      const sumMissed = series.reduce((s, x) => s + x.missed, 0);
+      document.getElementById('rangeSummary').textContent =
+        `${sumAdded} added · ${sumCompleted} completed · ${sumMissed} missed across ${series.length} ${series.length === 1 ? 'day' : 'days'}`;
+
+      const maxVal = Math.max(4, ...series.map((s) => Math.max(s.added, s.completed, s.missed)));
+      const width = Math.max(540, series.length * 46 + 48);
+      const height = 220;
+      const padLeft = 32;
+      const padRight = 16;
+      const padTop = 14;
+      const padBottom = 34;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const groupW = plotW / Math.max(1, series.length);
+      const barW = Math.min(14, Math.max(5, (groupW - 10) / 3));
+
+      let gridHtml = '';
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = Math.round((maxVal / steps) * i);
+        const y = padTop + plotH - (val / maxVal) * plotH;
+        gridHtml += `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3" />`;
+        gridHtml += `<text x="${padLeft - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${val}</text>`;
+      }
+
+      const labelStep = series.length > 16 ? Math.ceil(series.length / 10) : (series.length > 10 ? 2 : 1);
+      let barsHtml = '';
+      series.forEach((item, idx) => {
+        const cx = padLeft + idx * groupW + groupW / 2;
+        const startX = cx - (barW * 3 + 4) / 2;
+        const hAdded = (item.added / maxVal) * plotH;
+        const hDone = (item.completed / maxVal) * plotH;
+        const hMissed = (item.missed / maxVal) * plotH;
+
+        barsHtml += `
+          <g class="day-group" data-idx="${idx}" style="cursor: pointer;">
+            <rect x="${padLeft + idx * groupW}" y="${padTop}" width="${groupW}" height="${plotH + padBottom}" fill="transparent" />
+            <rect x="${startX}" y="${padTop + plotH - hAdded}" width="${barW}" height="${Math.max(item.added > 0 ? 3 : 0, hAdded)}" rx="3" fill="#2563eb" />
+            <rect x="${startX + barW + 2}" y="${padTop + plotH - hDone}" width="${barW}" height="${Math.max(item.completed > 0 ? 3 : 0, hDone)}" rx="3" fill="#059669" />
+            <rect x="${startX + (barW + 2) * 2}" y="${padTop + plotH - hMissed}" width="${barW}" height="${Math.max(item.missed > 0 ? 3 : 0, hMissed)}" rx="3" fill="#b45309" />
+            ${idx % labelStep === 0 || idx === series.length - 1
+              ? `<text x="${cx}" y="${height - 12}" text-anchor="middle" font-size="10" fill="#64748b">${item.label}</text>`
+              : ''}
+          </g>
+        `;
+      });
+
+      const container = document.getElementById('dailyChart');
+      container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="min-width:${Math.min(width, 540)}px; display:block;" role="img" aria-label="Daily task activity bar chart">${gridHtml}${barsHtml}</svg>`;
+
+      const tooltip = document.getElementById('chartTooltip');
+      const wrap = document.getElementById('chartWrap');
+
+      container.querySelectorAll('.day-group').forEach((g) => {
+        const idx = Number(g.dataset.idx);
+        const item = series[idx];
+
+        const showTip = (e) => {
+          const wrapRect = wrap.getBoundingClientRect();
+          const rect = g.getBoundingClientRect();
+          const x = rect.left - wrapRect.left + rect.width / 2 + wrap.scrollLeft;
+          const y = Math.max(46, rect.top - wrapRect.top + 10);
+          tooltip.innerHTML = `<strong>${item.label}</strong><br/>Added: ${item.added} · Done: ${item.completed} · Missed: ${item.missed}`;
+          tooltip.style.left = `${Math.min(Math.max(x, 76), wrap.scrollWidth - 76)}px`;
+          tooltip.style.top = `${y}px`;
+          tooltip.hidden = false;
+        };
+
+        g.addEventListener('mouseenter', showTip);
+        g.addEventListener('click', showTip);
+        g.addEventListener('mouseleave', () => { tooltip.hidden = true; });
+      });
+    }
+
+    function renderDonut(todos) {
+      const cats = [
+        { key: 'today', label: 'Today', color: '#dc2626' },
+        { key: 'tomorrow', label: 'Tomorrow', color: '#7c3aed' },
+        { key: 'future', label: 'Future', color: '#2563eb' }
+      ];
+
+      const counts = cats.map((c) => ({
+        ...c,
+        total: todos.filter((t) => t.category === c.key && !t.completed).length
+      }));
+
+      const grandTotal = counts.reduce((sum, c) => sum + c.total, 0);
+      const r = 56;
+      const cx = 74;
+      const cy = 74;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      let arcs = '';
+      if (grandTotal === 0) {
+        arcs = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="18" />`;
+      } else {
+        counts.forEach((c) => {
+          if (c.total === 0) return;
+          const seg = (c.total / grandTotal) * circ;
+          arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="18" stroke-dasharray="${seg} ${circ - seg}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+          offset += seg;
+        });
+      }
+
+      document.getElementById('donutBox').innerHTML = `
+        <svg viewBox="0 0 148 148" width="148" height="148" role="img" aria-label="Task distribution by list">${arcs}</svg>
+        <div class="donut-center">
+          <div class="donut-total">${grandTotal}</div>
+          <div class="donut-label">Open Tasks</div>
+        </div>
+      `;
+
+      document.getElementById('breakdownList').innerHTML = counts.map((c) => `
+        <div class="breakdown-row">
+          <span class="breakdown-name"><span class="dot" style="background:${c.color}"></span>${c.label}</span>
+          <span class="breakdown-count">${c.total}</span>
+        </div>
+      `).join('');
+
+      const activeMissed = todos.filter((t) => t.category === 'missed' && !t.completed);
+      const missedListEl = document.getElementById('currentMissedList');
+      const missedEmptyEl = document.getElementById('currentMissedEmpty');
+
+      if (activeMissed.length === 0) {
+        missedListEl.innerHTML = '';
+        missedEmptyEl.hidden = false;
+      } else {
+        missedEmptyEl.hidden = true;
+        missedListEl.innerHTML = '';
+        activeMissed.forEach((t) => {
+          const li = document.createElement('li');
+          li.className = 'current-missed-item';
+          const textSpan = document.createElement('span');
+          textSpan.textContent = t.text;
+          textSpan.style.overflow = 'hidden';
+          textSpan.style.textOverflow = 'ellipsis';
+          textSpan.style.whiteSpace = 'nowrap';
+          const reason = document.createElement('span');
+          reason.className = 'missed-reason-pill';
+          reason.textContent = t.missedReason === 'rollover' ? 'Auto' : 'Manual';
+          li.appendChild(textSpan);
+          li.appendChild(reason);
+          missedListEl.appendChild(li);
+        });
+      }
+    }
+
+    const EVENT_LABELS = {
+      added: 'Added',
+      completed: 'Completed',
+      uncompleted: 'Reopened',
+      missed_auto: 'Auto Missed',
+      missed_manual: 'Missed',
+      restored: 'Restored',
+      moved: 'Moved',
+      edited: 'Edited',
+      deleted: 'Deleted',
+      cleared_completed: 'Cleared',
+      rollover: 'New Day'
+    };
+
+    function renderEvents(history) {
+      const reversed = history.events.slice().reverse();
+      const filtered = reversed.filter((ev) => {
+        if (eventFilter === 'all') return true;
+        if (eventFilter === 'missed') return ev.type === 'missed_auto' || ev.type === 'missed_manual';
+        return ev.type === eventFilter;
+      });
+
+      document.getElementById('eventCountDesc').textContent =
+        `Showing ${Math.min(filtered.length, 60)} of ${filtered.length} matching ${filtered.length === 1 ? 'event' : 'events'}`;
+
+      const listEl = document.getElementById('eventList');
+      const emptyEl = document.getElementById('eventEmpty');
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyEl.hidden = false;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      filtered.slice(0, 60).forEach((ev) => {
+        const li = document.createElement('li');
+        li.className = 'event-item';
+
+        const main = document.createElement('div');
+        main.className = 'event-main';
+
+        const badge = document.createElement('span');
+        badge.className = `event-badge ${ev.type}`;
+        badge.textContent = EVENT_LABELS[ev.type] || ev.type;
+
+        const body = document.createElement('div');
+        body.style.minWidth = '0';
+
+        const text = document.createElement('div');
+        text.className = 'event-text';
+        text.textContent = ev.taskText || 'Task updated';
+
+        const metaParts = [];
+        if (ev.fromCategory && ev.toCategory) {
+          metaParts.push(`${ev.fromCategory} → ${ev.toCategory}`);
+        } else if (ev.category) {
+          metaParts.push(`List: ${ev.category}`);
+        }
+        const meta = document.createElement('div');
+        meta.className = 'event-meta';
+        meta.textContent = metaParts.join(' · ');
+
+        body.appendChild(text);
+        if (metaParts.length > 0) body.appendChild(meta);
+
+        main.appendChild(badge);
+        main.appendChild(body);
+
+        const time = document.createElement('span');
+        time.className = 'event-time';
+        time.textContent = formatTimestamp(ev.timestamp);
+
+        li.appendChild(main);
+        li.appendChild(time);
+        listEl.appendChild(li);
+      });
+    }
+
+    function renderAll() {
+      const todos = loadTodos();
+      const history = loadHistory();
+      renderKPIs(todos, history);
+      renderDailyChart(history);
+      renderDonut(todos);
+      renderEvents(history);
+    }
+
+    // Range switcher
+    document.querySelectorAll('.range-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedRange = btn.dataset.range;
+        document.querySelectorAll('.range-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        renderDailyChart(loadHistory());
+      });
+    });
+
+    // Event filter pills
+    document.querySelectorAll('.pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        eventFilter = btn.dataset.eventFilter;
+        document.querySelectorAll('.pill').forEach((b) => b.classList.toggle('active', b === btn));
+        renderEvents(loadHistory());
+      });
+    });
+
+    // Export JSON
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        todos: loadTodos(),
+        history: loadHistory()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-tasks-backup-${getLocalDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported.');
+    });
+
+    // Import JSON
+    const importFileInput = document.getElementById('importFileInput');
+    document.getElementById('importBtn').addEventListener('click', () => {
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (data.todos && Array.isArray(data.todos)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.todos));
+          }
+          if (data.history && typeof data.history === 'object') {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(data.history));
+          }
+          renderAll();
+          showToast('Backup imported.');
+        } catch (err) {
+          showToast('Invalid JSON backup file.');
+        }
+        importFileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Clear history modal
+    const clearModal = document.getElementById('clearModal');
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      clearModal.hidden = false;
+    });
+    document.getElementById('cancelClearBtn').addEventListener('click', () => {
+      clearModal.hidden = true;
+    });
+    clearModal.addEventListener('click', (e) => {
+      if (e.target === clearModal) clearModal.hidden = true;
+    });
+    document.getElementById('confirmClearBtn').addEventListener('click', () => {
+      try {
+        localStorage.removeItem(HISTORY_KEY);
+      } catch (e) {
+        console.warn('Could not clear history:', e);
+      }
+      clearModal.hidden = true;
+      renderAll();
+      showToast('History cleared.');
+    });
+
+    // Keep in sync if index.html is open in another tab
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY || e.key === HISTORY_KEY) {
+        renderAll();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
