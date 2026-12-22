@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>My Tasks</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #e11d48;
+      --danger-soft: #fff1f2;
+
+      /* List themes */
+      --today: #dc2626;
+      --today-bg: #fef2f2;
+      --today-border: #fecaca;
+
+      --tomorrow: #7c3aed;
+      --tomorrow-bg: #f5f3ff;
+      --tomorrow-border: #ddd6fe;
+
+      --future: #2563eb;
+      --future-bg: #eff6ff;
+      --future-border: #bfdbfe;
+
+      --missed: #b45309;
+      --missed-bg: #fffbeb;
+      --missed-border: #fde68a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .btn-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-status:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .progress-box {
+      text-align: right;
+    }
+
+    @media (max-width: 480px) {
+      header {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--today);
+    }
+
+    .progress-track {
+      width: 90px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--today);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    main {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .add-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0 18px;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-add:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .category-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .picker-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .cat-dot.today { background: var(--today); }
+    .cat-dot.tomorrow { background: var(--tomorrow); }
+    .cat-dot.future { background: var(--future); }
+    .cat-dot.missed { background: var(--missed); }
+
+    .cat-btn.active[data-category="today"] {
+      background: var(--today-bg);
+      border-color: var(--today);
+      color: var(--today);
+    }
+
+    .cat-btn.active[data-category="tomorrow"] {
+      background: var(--tomorrow-bg);
+      border-color: var(--tomorrow);
+      color: var(--tomorrow);
+    }
+
+    .cat-btn.active[data-category="future"] {
+      background: var(--future-bg);
+      border-color: var(--future);
+      color: var(--future);
+    }
+
+    .cat-btn.active[data-category="missed"] {
+      background: var(--missed-bg);
+      border-color: var(--missed);
+      color: var(--missed);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .summary strong { color: var(--text-secondary); }
+
+    .btn-clear {
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: var(--border);
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      color: var(--danger);
+      text-decoration-color: #fda4af;
+    }
+
+    .rollover-toast {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--today-bg);
+      border: 1px solid var(--today-border);
+      color: var(--today);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rollover-toast[hidden] { display: none; }
+
+    .toast-close {
+      border: none;
+      background: none;
+      color: var(--today);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .list-section {
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .list-section.today {
+      background: var(--today-bg);
+      border-color: var(--today-border);
+    }
+
+    .list-section.tomorrow {
+      background: var(--tomorrow-bg);
+      border-color: var(--tomorrow-border);
+    }
+
+    .list-section.future {
+      background: var(--future-bg);
+      border-color: var(--future-border);
+    }
+
+    .list-section.missed {
+      background: var(--missed-bg);
+      border-color: var(--missed-border);
+    }
+
+    .section-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .section-toggle:focus-visible {
+      outline: 2px solid var(--missed);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .section-toggle-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chevron-icon {
+      color: var(--missed);
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .list-section.missed.open .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .collapsible-body {
+      margin-top: 10px;
+    }
+
+    .collapsible-body[hidden] {
+      display: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .list-section.today .section-title { color: var(--today); }
+    .list-section.tomorrow .section-title { color: var(--tomorrow); }
+    .list-section.future .section-title { color: var(--future); }
+    .list-section.missed .section-title { color: var(--missed); }
+
+    .section-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .list-section.today .section-badge { color: var(--today); }
+    .list-section.tomorrow .section-badge { color: var(--tomorrow); }
+    .list-section.future .section-badge { color: var(--future); }
+    .list-section.missed .section-badge { color: var(--missed); }
+
+    .section-hint {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      opacity: 0.8;
+    }
+
+    ul.todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;  
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;  
+      background: var(--surface);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 11px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s, border-color 0.15s;
+    }
+
+    .todo-item.dragging {
+      opacity: 0.55;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      border-color: var(--today);
+      z-index: 10;
+    }
+
+    .todo-item.drag-over {
+      border-top: 2px solid var(--today);
+    }
+
+    .drag-handle {
+      color: var(--text-muted);
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .drag-handle:active { cursor: grabbing; }
+
+    .check-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .list-section.today .check-btn.done {
+      border-color: var(--today);
+      background: var(--today);
+      color: #fff;
+    }
+
+    .list-section.tomorrow .check-btn.done {
+      border-color: var(--tomorrow);
+      background: var(--tomorrow);
+      color: #fff;
+    }
+
+    .list-section.future .check-btn.done {
+      border-color: var(--future);
+      background: var(--future);
+      color: #fff;
+    }
+
+    .list-section.missed .check-btn.done {
+      border-color: var(--missed);
+      background: var(--missed);
+      color: #fff;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--text);
+      word-break: break-word;
+      cursor: text;
+      user-select: none;
+    }
+
+    .todo-text.done {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .move-select {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 5px;
+      cursor: pointer;
+      outline: none;
+      margin-right: 2px;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover { background: var(--surface-muted); color: var(--accent); }
+    .icon-btn.delete:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .edit-input {
+      flex: 1;
+      border: 1px solid #818cf8;
+      background: var(--accent-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-save {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+    }
+
+    .btn-save:hover { background: var(--accent-hover); }
+
+    .btn-cancel {
+      border: none;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+    }
+
+    .btn-cancel:hover { background: var(--border); }
+
+    .section-empty {
+      border: 1px dashed rgba(15, 23, 42, 0.14);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      font-size: 0.82rem;
+      color: #312e81;
+    }
+    .install-banner[hidden] { display: none; }
+    .btn-install {
+      border: none;
+      border-radius: 9px;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-install:hover { background: #4338ca; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="6" height="6" rx="1"></rect>
+            <path d="m3 17 2 2 4-4"></path>
+            <path d="M13 6h8"></path>
+            <path d="M13 12h8"></path>
+            <path d="M13 18h8"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>My Tasks</h1>
+          <p class="subtitle" id="dateSubtitle">Auto-saved in your browser</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="progress-box" id="progressBox">
+          <span class="progress-label" id="progressLabel">0% today</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <a href="status.html" class="btn-status" id="statusLink" aria-label="Open task status dashboard">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="M7 16v-5"></path>
+            <path d="M12 16V8"></path>
+            <path d="M17 16v-3"></path>
+          </svg>
+          Status
+        </a>
+      </div>
+    </header>
+
+    <div class="install-banner" id="installBanner" hidden>
+      <span>Install <strong>My Tasks</strong> on your home screen for quick offline access.</span>
+      <button type="button" class="btn-install" id="installBtn">Install</button>
+    </div>
+
+    <main>
+      <div class="rollover-toast" id="rolloverToast" hidden>
+        <span id="rolloverMsg"></span>
+        <button type="button" class="toast-close" id="toastClose" aria-label="Dismiss">&times;</button>
+      </div>
+
+      <form class="add-form" id="addForm">
+        <div class="add-row">
+          <input
+            type="text"
+            class="add-input"
+            id="newTaskInput"
+            placeholder="What needs to be done?"
+            aria-label="New task"
+          />
+          <button type="submit" class="btn-add" id="addBtn" disabled>+ Add</button>
+        </div>
+        <div class="category-picker" role="group" aria-label="Select list">
+          <span class="picker-label">Add to:</span>
+          <button type="button" class="cat-btn active" data-category="today">
+            <span class="cat-dot today"></span> Today
+          </button>
+          <button type="button" class="cat-btn" data-category="tomorrow">
+            <span class="cat-dot tomorrow"></span> Tomorrow
+          </button>
+          <button type="button" class="cat-btn" data-category="future">
+            <span class="cat-dot future"></span> Future
+          </button>
+          <button type="button" class="cat-btn" data-category="missed">
+            <span class="cat-dot missed"></span> Missed
+          </button>
+        </div>
+      </form>
+
+      <div class="filter-bar">
+        <div class="tabs" role="tablist" aria-label="Filter tasks">
+          <button type="button" class="tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="tab" data-filter="active" role="tab" aria-selected="false">Active</button>
+          <button type="button" class="tab" data-filter="completed" role="tab" aria-selected="false">Completed</button>
+        </div>
+        <div class="summary">
+          <span id="activeCountText"><strong>0</strong> tasks left</span>
+          <button type="button" class="btn-clear" id="clearCompletedBtn" hidden>Clear completed</button>
+        </div>
+      </div>
+
+      <div class="sections">
+        <section class="list-section today" aria-label="Today's tasks">
+          <div class="section-header">
+            <div class="section-title">
+              Today
+              <span class="section-badge" id="todayCount">0</span>
+            </div>
+            <span class="section-hint">Drag ⋮⋮ to prioritize</span>
+          </div>
+          <ul class="todo-list" id="todayList"></ul>
+          <div class="section-empty" id="todayEmpty" hidden></div>
+        </section>
+
+        <section class="list-section tomorrow" aria-label="Tomorrow's tasks">
+          <div class="section-header">
+            <div class="section-title">
+              Tomorrow
+              <span class="section-badge" id="tomorrowCount">0</span>
+            </div>
+            <span class="section-hint">Moves to Today tomorrow</span>
+          </div>
+          <ul class="todo-list" id="tomorrowList"></ul>
+          <div class="section-empty" id="tomorrowEmpty" hidden></div>
+        </section>
+
+        <section class="list-section future" aria-label="Future tasks">
+          <div class="section-header">
+            <div class="section-title">
+              Future
+              <span class="section-badge" id="futureCount">0</span>
+            </div>
+            <span class="section-hint">Anytime later</span>
+          </div>
+          <ul class="todo-list" id="futureList"></ul>
+          <div class="section-empty" id="futureEmpty" hidden></div>
+        </section>
+
+        <section class="list-section missed" id="missedSection" aria-label="Missed tasks">
+          <button type="button" class="section-toggle" id="missedToggle" aria-expanded="false" aria-controls="missedBody">
+            <span class="section-title">
+              Missed
+              <span class="section-badge" id="missedCount">0</span>
+            </span>
+            <span class="section-toggle-meta">
+              <span class="section-hint" id="missedHint">Click to view</span>
+              <span class="chevron-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </span>
+            </span>
+          </button>
+          <div class="collapsible-body" id="missedBody" hidden>
+            <ul class="todo-list" id="missedList"></ul>
+            <div class="section-empty" id="missedEmpty" hidden></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>Tip: Double-click any task to edit it. Drag Today's tasks by ⋮⋮ to sort priority.</footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'daily-todos-standalone-v1';
+    const LAST_DATE_KEY = 'daily-todos-last-date-v1';
+    const HISTORY_KEY = 'daily-todos-history-v1';
+    const MAX_EVENTS = 500;
+    const VALID_CATEGORIES = ['today', 'tomorrow', 'future', 'missed'];
+    const DEFAULT_TODOS = [
+      { id: '1', text: 'Drag this task by ⋮⋮ to set its priority for today', completed: false, category: 'today' },
+      { id: '2', text: 'This will automatically move to Today tomorrow', completed: false, category: 'tomorrow' },
+      { id: '3', text: 'Keep anytime ideas here for the future', completed: false, category: 'future' },
+    ];
+
+    function getLocalDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate() {
+      return new Date().toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    function createEmptyDayStats(dateKey) {
+      return {
+        date: dateKey,
+        added: 0,
+        completed: 0,
+        uncompleted: 0,
+        missed: 0,
+        missedAuto: 0,
+        missedManual: 0,
+        restored: 0,
+        deleted: 0,
+        todayTotalAtEnd: null,
+        todayCompletedAtEnd: null
+      };
+    }
+
+    function loadHistory() {
+      const todayKey = getLocalDateKey();
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              version: 1,
+              startedAt: parsed.startedAt || todayKey,
+              dailyStats: parsed.dailyStats && typeof parsed.dailyStats === 'object' ? parsed.dailyStats : {},
+              events: Array.isArray(parsed.events) ? parsed.events : []
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read task history:', e);
+      }
+      return {
+        version: 1,
+        startedAt: todayKey,
+        dailyStats: {},
+        events: []
+      };
+    }
+
+    function saveHistory() {
+      try {
+        if (historyData.events.length > MAX_EVENTS) {
+          historyData.events = historyData.events.slice(-MAX_EVENTS);
+        }
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyData));
+      } catch (e) {
+        console.warn('Could not save task history:', e);
+      }
+    }
+
+    function ensureDayStats(dateKey) {
+      if (!historyData.dailyStats[dateKey]) {
+        historyData.dailyStats[dateKey] = createEmptyDayStats(dateKey);
+      }
+      return historyData.dailyStats[dateKey];
+    }
+
+    function recordEvent(type, details = {}) {
+      const now = new Date();
+      const dateKey = details.date || getLocalDateKey();
+      const day = ensureDayStats(dateKey);
+
+      if (type === 'added') day.added++;
+      if (type === 'completed') day.completed++;
+      if (type === 'uncompleted') day.uncompleted++;
+      if (type === 'missed_manual') {
+        day.missed++;
+        day.missedManual++;
+      }
+      if (type === 'missed_auto') {
+        day.missed++;
+        day.missedAuto++;
+      }
+      if (type === 'restored') day.restored++;
+      if (type === 'deleted') day.deleted++;
+
+      historyData.events.push({
+        id: now.getTime().toString() + '-' + Math.random().toString(36).slice(2, 6),
+        timestamp: now.toISOString(),
+        date: dateKey,
+        type,
+        taskId: details.taskId || null,
+        taskText: details.taskText || '',
+        category: details.category || null,
+        fromCategory: details.fromCategory || null,
+        toCategory: details.toCategory || null
+      });
+
+      saveHistory();
+    }
+
+    function loadTodos() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed.map((t) => ({
+              ...t,
+              category: VALID_CATEGORIES.includes(t.category) ? t.category : 'today'
+            }));
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read saved tasks:', e);
+      }
+      return DEFAULT_TODOS.slice();
+    }
+
+    function saveTodos() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+      } catch (e) {
+        console.warn('Could not save tasks:', e);
+      }
+    }
+
+    let historyData = loadHistory();
+    ensureDayStats(getLocalDateKey());
+    saveHistory();
+
+    let todos = loadTodos();
+    let filter = 'all';
+    let selectedCategory = 'today';
+    let editingId = null;
+    let missedOpen = false;
+
+    const addForm = document.getElementById('addForm');
+    const newTaskInput = document.getElementById('newTaskInput');
+    const addBtn = document.getElementById('addBtn');
+    const catButtons = document.querySelectorAll('.cat-btn');
+    const activeCountText = document.getElementById('activeCountText');
+    const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+    const progressBox = document.getElementById('progressBox');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressFill = document.getElementById('progressFill');
+    const tabButtons = document.querySelectorAll('.tab');
+    const dateSubtitle = document.getElementById('dateSubtitle');
+    const rolloverToast = document.getElementById('rolloverToast');
+    const rolloverMsg = document.getElementById('rolloverMsg');
+    const toastClose = document.getElementById('toastClose');
+
+    const lists = {
+      today: {
+        ul: document.getElementById('todayList'),
+        empty: document.getElementById('todayEmpty'),
+        badge: document.getElementById('todayCount'),
+        emptyText: 'No tasks for today.'
+      },
+      tomorrow: {
+        ul: document.getElementById('tomorrowList'),
+        empty: document.getElementById('tomorrowEmpty'),
+        badge: document.getElementById('tomorrowCount'),
+        emptyText: 'Nothing queued for tomorrow.'
+      },
+      future: {
+        ul: document.getElementById('futureList'),
+        empty: document.getElementById('futureEmpty'),
+        badge: document.getElementById('futureCount'),
+        emptyText: 'No future tasks yet.'
+      },
+      missed: {
+        ul: document.getElementById('missedList'),
+        empty: document.getElementById('missedEmpty'),
+        badge: document.getElementById('missedCount'),
+        emptyText: 'No missed tasks. Great job!'
+      }
+    };
+
+    const missedSection = document.getElementById('missedSection');
+    const missedToggle = document.getElementById('missedToggle');
+    const missedBody = document.getElementById('missedBody');
+    const missedHint = document.getElementById('missedHint');
+
+    missedToggle.addEventListener('click', () => {
+      missedOpen = !missedOpen;
+      missedSection.classList.toggle('open', missedOpen);
+      missedToggle.setAttribute('aria-expanded', String(missedOpen));
+      missedBody.hidden = !missedOpen;
+      missedHint.textContent = missedOpen ? 'Click to hide' : 'Click to view';
+    });
+
+    const ICONS = {
+      grip: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>',
+      check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+      pencil: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+      trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+      close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+    };
+
+    function showNotice(message) {
+      rolloverMsg.textContent = message;
+      rolloverToast.hidden = false;
+    }
+
+    function checkDayRollover() {
+      const todayKey = getLocalDateKey();
+      const lastDate = localStorage.getItem(LAST_DATE_KEY);
+
+      dateSubtitle.textContent = formatDisplayDate() + ' · Auto-saved & recorded';
+
+      if (!lastDate) {
+        localStorage.setItem(LAST_DATE_KEY, todayKey);
+        ensureDayStats(todayKey);
+        saveHistory();
+        return false;
+      }
+
+      if (lastDate < todayKey) {
+        const prevDayStats = ensureDayStats(lastDate);
+        const todayTasksAtEnd = todos.filter((t) => t.category === 'today');
+        prevDayStats.todayTotalAtEnd = todayTasksAtEnd.length;
+        prevDayStats.todayCompletedAtEnd = todayTasksAtEnd.filter((t) => t.completed).length;
+
+        let movedToToday = 0;
+        let movedToMissed = 0;
+        const nowIso = new Date().toISOString();
+
+        todos = todos.map((t) => {
+          if (t.category === 'today' && !t.completed) {
+            movedToMissed++;
+            recordEvent('missed_auto', {
+              date: lastDate,
+              taskId: t.id,
+              taskText: t.text,
+              category: 'missed',
+              fromCategory: 'today',
+              toCategory: 'missed'
+            });
+            return {
+              ...t,
+              category: 'missed',
+              missedAt: nowIso,
+              missedReason: 'rollover',
+              missedDate: lastDate
+            };
+          }
+          if (t.category === 'tomorrow') {
+            movedToToday++;
+            return { ...t, category: 'today' };
+          }
+          return t;
+        });
+
+        ensureDayStats(todayKey);
+        recordEvent('rollover', {
+          date: todayKey,
+          taskText: `Moved ${movedToMissed} to Missed, ${movedToToday} to Today`,
+          category: 'today'
+        });
+
+        localStorage.setItem(LAST_DATE_KEY, todayKey);
+        saveTodos();
+
+        const parts = [];
+        if (movedToMissed > 0) {
+          parts.push(`moved ${movedToMissed} uncompleted ${movedToMissed === 1 ? 'task' : 'tasks'} to Missed`);
+        }
+        if (movedToToday > 0) {
+          parts.push(`moved ${movedToToday} ${movedToToday === 1 ? 'task' : 'tasks'} from Tomorrow to Today`);
+        }
+        if (parts.length > 0) {
+          showNotice('New day! ' + parts.join(' and ').replace(/^m/, 'M') + '.');
+        }
+        return true;
+      }
+      return false;
+    }
+
+    toastClose.addEventListener('click', () => {
+      rolloverToast.hidden = true;
+    });
+
+    function reorderTodayTasks(draggedId, targetId) {
+      if (!draggedId || !targetId || draggedId === targetId) return;
+      const fromIndex = todos.findIndex((t) => t.id === draggedId);
+      const toIndex = todos.findIndex((t) => t.id === targetId);
+      if (fromIndex === -1 || toIndex === -1) return;
+
+      const updated = todos.slice();
+      const [moved] = updated.splice(fromIndex, 1);
+      const newToIndex = updated.findIndex((t) => t.id === targetId);
+      const insertIndex = fromIndex < toIndex ? newToIndex + 1 : newToIndex;
+      updated.splice(insertIndex, 0, moved);
+
+      todos = updated;
+      saveTodos();
+      render();
+    }
+
+    let draggedId = null;
+
+    function attachTodayDragHandlers(li, handle, todoId) {
+      // Desktop HTML5 drag & drop
+      li.draggable = true;
+
+      li.addEventListener('dragstart', (e) => {
+        if (editingId) {
+          e.preventDefault();
+          return;
+        }
+        draggedId = todoId;
+        li.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', todoId);
+      });
+
+      li.addEventListener('dragend', () => {
+        draggedId = null;
+        li.classList.remove('dragging');
+        document.querySelectorAll('.todo-item.drag-over').forEach((el) => el.classList.remove('drag-over'));
+      });
+
+      li.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (draggedId && draggedId !== todoId) {
+          li.classList.add('drag-over');
+        }
+      });
+
+      li.addEventListener('dragleave', () => {
+        li.classList.remove('drag-over');
+      });
+
+      li.addEventListener('drop', (e) => {
+        e.preventDefault();
+        li.classList.remove('drag-over');
+        if (draggedId && draggedId !== todoId) {
+          reorderTodayTasks(draggedId, todoId);
+        }
+      });
+
+      // Mobile touch drag & drop via grip handle
+      if (handle) {
+        let touchTargetId = null;
+
+        handle.addEventListener('touchstart', () => {
+          draggedId = todoId;
+          touchTargetId = null;
+          li.classList.add('dragging');
+        }, { passive: true });
+
+        handle.addEventListener('touchmove', (e) => {
+          if (!draggedId) return;
+          e.preventDefault();
+          const touch = e.touches[0];
+          const el = document.elementFromPoint(touch.clientX, touch.clientY);
+          const item = el ? el.closest('#todayList .todo-item') : null;
+
+          document.querySelectorAll('#todayList .todo-item.drag-over').forEach((node) => {
+            node.classList.remove('drag-over');
+          });
+
+          if (item && item.dataset.id && item.dataset.id !== draggedId) {
+            touchTargetId = item.dataset.id;
+            item.classList.add('drag-over');
+          } else {
+            touchTargetId = null;
+          }
+        }, { passive: false });
+
+        handle.addEventListener('touchend', () => {
+          li.classList.remove('dragging');
+          document.querySelectorAll('#todayList .todo-item.drag-over').forEach((node) => {
+            node.classList.remove('drag-over');
+          });
+          if (draggedId && touchTargetId && draggedId !== touchTargetId) {
+            reorderTodayTasks(draggedId, touchTargetId);
+          }
+          draggedId = null;
+          touchTargetId = null;
+        });
+      }
+    }
+
+    function createTodoElement(todo) {
+      const li = document.createElement('li');
+      li.className = 'todo-item';
+      li.dataset.id = todo.id;
+
+      let dragHandle = null;
+      if (todo.category === 'today' && editingId !== todo.id) {
+        dragHandle = document.createElement('span');
+        dragHandle.className = 'drag-handle';
+        dragHandle.title = 'Drag to reorder priority';
+        dragHandle.setAttribute('aria-label', 'Drag to reorder');
+        dragHandle.innerHTML = ICONS.grip;
+        li.appendChild(dragHandle);
+        attachTodayDragHandlers(li, dragHandle, todo.id);
+      }
+
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className = 'check-btn' + (todo.completed ? ' done' : '');
+      checkBtn.setAttribute('aria-label', todo.completed ? 'Mark as incomplete' : 'Mark as complete');
+      checkBtn.innerHTML = ICONS.check;
+      checkBtn.addEventListener('click', () => {
+        const nextCompleted = !todo.completed;
+        const nowIso = new Date().toISOString();
+        todos = todos.map((t) => t.id === todo.id
+          ? { ...t, completed: nextCompleted, completedAt: nextCompleted ? nowIso : null }
+          : t
+        );
+        recordEvent(nextCompleted ? 'completed' : 'uncompleted', {
+          taskId: todo.id,
+          taskText: todo.text,
+          category: todo.category
+        });
+        saveTodos();
+        render();
+      });
+      li.appendChild(checkBtn);
+
+      if (editingId === todo.id) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'edit-input';
+        input.value = todo.text;
+        input.setAttribute('aria-label', 'Edit task text');
+
+        const commitEdit = () => {
+          const val = input.value.trim();
+          if (val && val !== todo.text) {
+            todos = todos.map((t) => t.id === todo.id ? { ...t, text: val } : t);
+            recordEvent('edited', {
+              taskId: todo.id,
+              taskText: val,
+              category: todo.category
+            });
+            saveTodos();
+          }
+          editingId = null;
+          render();
+        };
+
+        const cancelEdit = () => {
+          editingId = null;
+          render();
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') commitEdit();
+          if (e.key === 'Escape') cancelEdit();
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-save';
+        saveBtn.setAttribute('aria-label', 'Save edit');
+        saveBtn.innerHTML = ICONS.check;
+        saveBtn.addEventListener('click', commitEdit);
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-cancel';
+        cancelBtn.setAttribute('aria-label', 'Cancel edit');
+        cancelBtn.innerHTML = ICONS.close;
+        cancelBtn.addEventListener('click', cancelEdit);
+
+        li.appendChild(input);
+        li.appendChild(saveBtn);
+        li.appendChild(cancelBtn);
+
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 0);
+      } else {
+        const span = document.createElement('span');
+        span.className = 'todo-text' + (todo.completed ? ' done' : '');
+        span.textContent = todo.text;
+        span.title = 'Double-click to edit';
+        span.addEventListener('dblclick', () => {
+          editingId = todo.id;
+          render();
+        });
+        li.appendChild(span);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const moveSelect = document.createElement('select');
+        moveSelect.className = 'move-select';
+        moveSelect.setAttribute('aria-label', 'Move task to another list');
+        [
+          { val: 'today', label: 'Today' },
+          { val: 'tomorrow', label: 'Tomorrow' },
+          { val: 'future', label: 'Future' },
+          { val: 'missed', label: 'Missed' }
+        ].forEach((opt) => {
+          const option = document.createElement('option');
+          option.value = opt.val;
+          option.textContent = opt.label;
+          if (todo.category === opt.val) option.selected = true;
+          moveSelect.appendChild(option);
+        });
+        moveSelect.addEventListener('change', (e) => {
+          const oldCat = todo.category;
+          const newCat = e.target.value;
+          if (newCat === oldCat) return;
+          const nowIso = new Date().toISOString();
+          todos = todos.map((t) => {
+            if (t.id !== todo.id) return t;
+            if (newCat === 'missed') {
+              return {
+                ...t,
+                category: newCat,
+                missedAt: nowIso,
+                missedReason: 'manual',
+                missedDate: getLocalDateKey()
+              };
+            }
+            return { ...t, category: newCat };
+          });
+          if (newCat === 'missed') {
+            recordEvent('missed_manual', {
+              taskId: todo.id,
+              taskText: todo.text,
+              category: newCat,
+              fromCategory: oldCat,
+              toCategory: newCat
+            });
+            if (!missedOpen) {
+              showNotice(`Moved "${todo.text}" to Missed tasks.`);
+            }
+          } else if (oldCat === 'missed') {
+            recordEvent('restored', {
+              taskId: todo.id,
+              taskText: todo.text,
+              category: newCat,
+              fromCategory: oldCat,
+              toCategory: newCat
+            });
+          } else {
+            recordEvent('moved', {
+              taskId: todo.id,
+              taskText: todo.text,
+              category: newCat,
+              fromCategory: oldCat,
+              toCategory: newCat
+            });
+          }
+          saveTodos();
+          render();
+        });
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'icon-btn';
+        editBtn.setAttribute('aria-label', 'Edit task');
+        editBtn.innerHTML = ICONS.pencil;
+        editBtn.addEventListener('click', () => {
+          editingId = todo.id;
+          render();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'icon-btn delete';
+        delBtn.setAttribute('aria-label', 'Delete task');
+        delBtn.innerHTML = ICONS.trash;
+        delBtn.addEventListener('click', () => {
+          todos = todos.filter((t) => t.id !== todo.id);
+          recordEvent('deleted', {
+            taskId: todo.id,
+            taskText: todo.text,
+            category: todo.category
+          });
+          saveTodos();
+          render();
+        });
+
+        actions.appendChild(moveSelect);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        li.appendChild(actions);
+      }
+
+      return li;
+    }
+
+    function render() {
+      const activeCount = todos.filter((t) => !t.completed).length;
+      const completedCount = todos.length - activeCount;
+
+      activeCountText.innerHTML = '<strong>' + activeCount + '</strong> ' + (activeCount === 1 ? 'task' : 'tasks') + ' left';
+      clearCompletedBtn.hidden = completedCount === 0;
+
+      const todayTodos = todos.filter((t) => t.category === 'today');
+      if (todayTodos.length > 0) {
+        const todayDone = todayTodos.filter((t) => t.completed).length;
+        const pct = Math.round((todayDone / todayTodos.length) * 100);
+        progressBox.hidden = false;
+        progressLabel.textContent = pct + '% today';
+        progressFill.style.width = pct + '%';
+      } else {
+        progressBox.hidden = true;
+      }
+
+      tabButtons.forEach((btn) => {
+        const isActive = btn.dataset.filter === filter;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+
+      VALID_CATEGORIES.forEach((cat) => {
+        const config = lists[cat];
+        const allInCat = todos.filter((t) => t.category === cat);
+        const filtered = allInCat.filter((t) => {
+          if (filter === 'active') return !t.completed;
+          if (filter === 'completed') return t.completed;
+          return true;
+        });
+
+        config.badge.textContent = allInCat.filter((t) => !t.completed).length;
+        config.ul.innerHTML = '';
+
+        if (filtered.length === 0) {
+          config.empty.hidden = false;
+          config.empty.textContent = allInCat.length === 0
+            ? config.emptyText
+            : `No ${filter} tasks here.`;
+        } else {
+          config.empty.hidden = true;
+          filtered.forEach((todo) => {
+            config.ul.appendChild(createTodoElement(todo));
+          });
+        }
+      });
+    }
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.dataset.category;
+        catButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    newTaskInput.addEventListener('input', () => {
+      addBtn.disabled = !newTaskInput.value.trim();
+    });
+
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = newTaskInput.value.trim();
+      if (!text) return;
+      const nowIso = new Date().toISOString();
+      const newTask = {
+        id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6),
+        text,
+        completed: false,
+        category: selectedCategory,
+        createdAt: nowIso
+      };
+      if (selectedCategory === 'missed') {
+        newTask.missedAt = nowIso;
+        newTask.missedReason = 'manual';
+        newTask.missedDate = getLocalDateKey();
+      }
+      todos = [newTask, ...todos];
+      recordEvent('added', {
+        taskId: newTask.id,
+        taskText: newTask.text,
+        category: selectedCategory
+      });
+      if (selectedCategory === 'missed') {
+        recordEvent('missed_manual', {
+          taskId: newTask.id,
+          taskText: newTask.text,
+          category: 'missed',
+          fromCategory: null,
+          toCategory: 'missed'
+        });
+        if (!missedOpen) {
+          showNotice(`Added "${newTask.text}" to Missed tasks.`);
+        }
+      }
+      newTaskInput.value = '';
+      addBtn.disabled = true;
+      saveTodos();
+      render();
+    });
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    clearCompletedBtn.addEventListener('click', () => {
+      const removedCount = todos.filter((t) => t.completed).length;
+      todos = todos.filter((t) => !t.completed);
+      if (removedCount > 0) {
+        recordEvent('cleared_completed', {
+          taskText: `Cleared ${removedCount} completed ${removedCount === 1 ? 'task' : 'tasks'}`
+        });
+      }
+      saveTodos();
+      render();
+    });
+
+    // Check rollover on load, on tab focus, and every minute
+    checkDayRollover();
+    render();
+    window.addEventListener('focus', () => {
+      if (checkDayRollover()) render();
+    });
+    setInterval(() => {
+      if (checkDayRollover()) render();
+    }, 60000);
+
+    // Register Service Worker so the app works offline & can be installed on Android
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+
+    // Show an in-app Install button when Chrome fires beforeinstallprompt
+    let deferredPrompt = null;
+    const installBanner = document.getElementById('installBanner');
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBanner.hidden = false;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBanner.hidden = true;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBanner.hidden = true;
+    });
+  </script>
+</body>
+</html>
