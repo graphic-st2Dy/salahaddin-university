@@ -15,26 +15,28 @@
   * {
       -webkit-user-drag: none; /* Prevent dragging elements */
       user-select: none;      /* Prevent text highlighting */
+      box-sizing: border-box;
   }
   body {
     display: flex;
     flex-direction: column;
     background-color: white;
-    height: 200vw;
+    min-height: 100vh;
     width: 100vw;
     padding: 0;
     margin: 0;
+    overflow-x: hidden;
   }
-    .label {
+  .label {
     display: flex;
     align-items: center;
-      direction: rtl;
+    direction: rtl;
     color: white;
     background-color: #910D2A;
     border: 1px solid black;
     height: 14vw;
     padding: 0;
-    margin: 0 0 0 0;
+    margin: 0;
   }
   h1 {
     font-size: 3.5vw;
@@ -55,15 +57,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 200vw;
     width: 100vw;
     background-color: #ffffff;
+    padding-bottom: 16vw; /* Space so the bottom ticker doesn't overlap buttons */
   }
   .container1 {
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 150vw;
     width: 90vw;
     margin-top: 15vw;
   }
@@ -88,15 +89,13 @@
     font-weight: 600;
     justify-content: center;
     align-items: center;
-    justify-text: center;
-    justify-items: center;
     text-align: center;
     text-decoration: none;     
     cursor: none;
     transition: ease 0.15s;
     user-select: none;
   }
-  .item-G{
+  .item-G {
     display: flex;
     height: 30vw;
     width: 40vw;
@@ -114,23 +113,19 @@
     cursor: none;
     transition: ease 0.15s;
     user-select: none;
-
-    /* Added pulse animation */
     animation: pulse-glow 2s infinite ease-in-out;
-}
+  }
 
-@keyframes pulse-glow {
+  @keyframes pulse-glow {
     0%, 100% {
-        /* Base subtle shadow + light glow */
-        box-shadow: 0 0 2vw rgba(0, 0, 0, 0.2), 
-                    0 0 0.25vw rgba(191, 0, 40, 0.3);
+      box-shadow: 0 0 2vw rgba(0, 0, 0, 0.2), 
+                  0 0 0.25vw rgba(191, 0, 40, 0.3);
     }
     50% {
-        /* Slightly larger & stronger glow */
-        box-shadow: 0 0 5vw rgba(0, 0, 0, 0.2), 
-                    0 0 2vw rgba(191, 0, 40, 0.7);
+      box-shadow: 0 0 5vw rgba(0, 0, 0, 0.2), 
+                  0 0 2vw rgba(191, 0, 40, 0.7);
     }
-}
+  }
 
   .item-l {
     display: flex;
@@ -154,9 +149,181 @@
     scale: 1.085;
   }
   .item-l:hover {
-   background-color: black;
-   color: white;    
-   box-shadow: 1vw 1vw 2vw rgba(0, 0, 0, 0.3);
+    background-color: black;
+    color: white;    
+    box-shadow: 1vw 1vw 2vw rgba(0, 0, 0, 0.3);
+  }
+
+  /* --- News Ticker Styles --- */
+  .news-ticker-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 8vw;
+    display: flex;
+    direction: rtl;
+    align-items: center;
+    background-color: #910D2A;
+    border-top: 0.4vw solid #bf0028;
+    box-shadow: 0 -0.5vw 2vw rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    overflow: hidden;
+  }
+
+  .ticker-badge {
+    background-color: #ffffff;
+    color: #910D2A;
+    font-size: 3.4vw;
+    font-weight: 700;
+    height: 100%;
+    padding: 0 3.5vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    z-index: 2;
+    box-shadow: -0.5vw 0 1.5vw rgba(0, 0, 0, 0.2);
+  }
+
+  .ticker-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker-content {
+    display: inline-block;
+    white-space: nowrap;
+    color: #ffffff;
+    font-size: 3.5vw;
+    font-weight: 500;
+    padding-right: 100%;
+    animation: ticker-scroll-rtl 20s linear infinite;
+  }
+
+  .ticker-separator {
+    display: inline-block;
+    margin: 0 4vw;
+    color: #ffccd5;
+    font-size: 2.8vw;
+    vertical-align: middle;
+  }
+
+  .news-ticker-bar:hover .ticker-content,
+  .news-ticker-bar:active .ticker-content {
+    animation-play-state: paused;
+  }
+
+  @keyframes ticker-scroll-rtl {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* --- Optional Install App Dialog --- */
+  .install-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 2000;
+    direction: rtl;
+  }
+
+  .install-overlay.open {
+    display: flex;
+  }
+
+  .install-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    background-color: #ffffff;
+    border: 2px solid #910D2A;
+    border-radius: 12px;
+    padding: 20px 18px 18px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    font-family: sans-serif;
+  }
+
+  .install-close-x {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: #f3f3f3;
+    color: #444;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .install-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 12px;
+    margin: 4px auto 12px;
+    display: block;
+    object-fit: contain;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  .install-title {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #910D2A;
+  }
+
+  .install-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333333;
+  }
+
+  .install-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .install-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+  }
+
+  .install-btn-primary {
+    background-color: #910D2A;
+    color: #ffffff;
+  }
+
+  .install-btn-secondary {
+    background-color: #f2f2f2;
+    color: #333333;
+    border: 1px solid #d5d5d5;
   }
   </style>
 </head>
@@ -164,12 +331,8 @@
   <div class="label">
     <img src="logo.png" class="logo1" alt="Logo">
     <div class="main-label">
-  <h1>
-    زانکۆی سەلاحەدین-هەولێر
-  </h1>
-      <p class="sub-label">
-        پەروەردەی ماتماتیک / قۆناغی یەکەم / A
-      </p>
+      <h1>زانکۆی سەلاحەدین-هەولێر</h1>
+      <p class="sub-label">پەروەردەی ماتماتیک / قۆناغی یەکەم / A</p>
     </div>
   </div>
   
@@ -199,9 +362,154 @@
           خشتە و کۆڕس
         </a>
       </div>
+      <div class="items">
+        <a href="https://graphic-st2dy.github.io/salahaddin-university/Preperation.html" class="item-G">
+          ئامادەکاری
+        </a>
+      </div>
     </div>
-    
   </div>
+
+  <!-- News Ticker -->
+  <div class="news-ticker-bar" aria-label="هەواڵەکان">
+    <div class="ticker-badge">هەواڵ</div>
+    <div class="ticker-viewport">
+      <div class="ticker-content" id="ticker-text">
+        لەبارکردنی هەواڵەکان...
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional App Install Dialog -->
+  <div class="install-overlay" id="install-overlay" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="install-dialog">
+      <button type="button" class="install-close-x" id="install-close-x" aria-label="داخستن">×</button>
+      <img src="icon-192.png" alt="App Icon" class="install-icon">
+      <h2 class="install-title" id="install-title">دامەزراندنی ئەپەکە</h2>
+      <p class="install-desc" id="install-desc">
+        بۆ دەستگەیشتنی خێراتر، دەتوانیت ئەم وێبسایتە وەک ئەپ لەسەر مۆبایلەکەت دابمەزرێنیت.
+      </p>
+      <div class="install-actions">
+        <button type="button" class="install-btn install-btn-primary" id="install-confirm-btn">دامەزراندن</button>
+        <button type="button" class="install-btn install-btn-secondary" id="install-dismiss-btn">داخستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Ticker Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-YOUR_ACTUAL_API_KEY",
+      authDomain: "cognito-f1f7b.firebaseapp.com",
+      databaseURL: "https://cognito-f1f7b-default-rtdb.firebaseio.com/",
+      projectId: "cognito-f1f7b",
+      storageBucket: "cognito-f1f7b.firebasestorage.app",
+      messagingSenderId: "506661532829",
+      appId: "1:506661532829:web:7a28aa874ba80871691074"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Primary path: "news_ticker/items" (each child key is a news entry:
+    //   { text: "...", createdAt: <ms> }  OR  plain string "...")
+    // Fallback path: legacy single string at "news_ticker/text"
+    const tickerRootRef = ref(db, "news_ticker");
+    const tickerEl = document.getElementById("ticker-text");
+
+    function extractNewsItems(data) {
+      if (!data) return [];
+
+      // If stored directly as a legacy string
+      if (typeof data === "string") {
+        const trimmed = data.trim();
+        return trimmed ? [{ text: trimmed, createdAt: 0 }] : [];
+      }
+
+      if (typeof data !== "object") return [];
+
+      const rawItems = data.items && typeof data.items === "object" ? data.items : null;
+      const items = [];
+
+      if (rawItems) {
+        Object.entries(rawItems).forEach(([key, entry]) => {
+          if (typeof entry === "string") {
+            const trimmed = entry.trim();
+            if (trimmed) items.push({ id: key, text: trimmed, createdAt: 0 });
+          } else if (entry && typeof entry === "object" && typeof entry.text === "string") {
+            const trimmed = entry.text.trim();
+            if (trimmed) {
+              const ts = typeof entry.createdAt === "number" ? entry.createdAt : 0;
+              items.push({ id: key, text: trimmed, createdAt: ts });
+            }
+          }
+        });
+      }
+
+      // Sort newest first when timestamps are present; preserve key order otherwise
+      if (items.length > 0) {
+        items.sort((a, b) => {
+          if (b.createdAt !== a.createdAt) return b.createdAt - a.createdAt;
+          return 0;
+        });
+        return items;
+      }
+
+      // Fallback to legacy single "news_ticker/text"
+      if (typeof data.text === "string" && data.text.trim() !== "") {
+        return [{ id: "legacy", text: data.text.trim(), createdAt: 0 }];
+      }
+
+      return [];
+    }
+
+    function renderTicker(items) {
+      tickerEl.textContent = "";
+
+      if (items.length === 0) {
+        tickerEl.textContent = "هیچ هەواڵێک لەم کاتەدا نییە.";
+        tickerEl.style.animationDuration = "18s";
+        return;
+      }
+
+      let totalChars = 0;
+
+      items.forEach((item, index) => {
+        if (index > 0) {
+          const sep = document.createElement("span");
+          sep.className = "ticker-separator";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "◆";
+          tickerEl.appendChild(sep);
+          totalChars += 6;
+        }
+
+        const span = document.createElement("span");
+        span.className = "ticker-item";
+        span.textContent = item.text;
+        tickerEl.appendChild(span);
+        totalChars += item.text.length;
+      });
+
+      // Scale scroll duration so multiple news items scroll at a steady reading speed
+      const durationSec = Math.max(18, Math.round(totalChars * 0.08));
+      tickerEl.style.animationDuration = durationSec + "s";
+    }
+
+    onValue(tickerRootRef, (snapshot) => {
+      const items = extractNewsItems(snapshot.val());
+      renderTicker(items);
+    }, (error) => {
+      console.error("Firebase ticker read error:", error);
+      tickerEl.textContent = "هەڵە لە بارکردنی هەواڵەکان.";
+      tickerEl.style.animationDuration = "18s";
+    });
+  </script>
+
+  <!-- Service Worker & Optional PWA Install Prompt -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -210,6 +518,106 @@
         });
       });
     }
+
+    (function () {
+      const DISMISS_KEY = 'pwa_install_dismissed_at';
+      const DISMISS_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+      const overlay = document.getElementById('install-overlay');
+      const descEl = document.getElementById('install-desc');
+      const installBtn = document.getElementById('install-confirm-btn');
+      const dismissBtn = document.getElementById('install-dismiss-btn');
+      const closeXBtn = document.getElementById('install-close-x');
+
+      let deferredPrompt = null;
+
+      function isStandalone() {
+        return (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function isDismissedRecently() {
+        try {
+          const saved = localStorage.getItem(DISMISS_KEY);
+          if (!saved) return false;
+          const ts = Number(saved);
+          return Number.isFinite(ts) && (Date.now() - ts) < DISMISS_DAYS_MS;
+        } catch {
+          return false;
+        }
+      }
+
+      function saveDismissed() {
+        try {
+          localStorage.setItem(DISMISS_KEY, String(Date.now()));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      function showDialog(isIOS) {
+        if (isStandalone() || isDismissedRecently()) return;
+        if (isIOS) {
+          descEl.textContent = 'بۆ دامەزراندن لەسەر ئایفۆن یان ئایپاد: کلیک لە دوگمەی هاوبەشکردن (Share) بکە و پاشان "Add to Home Screen" هەڵبژێرە.';
+          installBtn.style.display = 'none';
+          dismissBtn.textContent = 'باشە، داخستن';
+        } else {
+          descEl.textContent = 'بۆ دەستگەیشتنی خێراتر، دەتوانیت ئەم وێبسایتە وەک ئەپ لەسەر مۆبایلەکەت دابمەزرێنیت.';
+          installBtn.style.display = '';
+          dismissBtn.textContent = 'داخستن';
+        }
+        overlay.classList.add('open');
+      }
+
+      function hideDialog(remember) {
+        overlay.classList.remove('open');
+        if (remember) saveDismissed();
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        if (isStandalone() || isDismissedRecently()) return;
+        e.preventDefault();
+        deferredPrompt = e;
+        showDialog(false);
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) {
+          hideDialog(false);
+          return;
+        }
+        deferredPrompt.prompt();
+        try {
+          await deferredPrompt.userChoice;
+        } catch {
+          // Ignore prompt errors
+        }
+        deferredPrompt = null;
+        hideDialog(true);
+      });
+
+      dismissBtn.addEventListener('click', () => hideDialog(true));
+      closeXBtn.addEventListener('click', () => hideDialog(true));
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) hideDialog(true);
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        hideDialog(true);
+      });
+
+      // iOS Safari does not fire beforeinstallprompt, so show instructions gently
+      const ua = window.navigator.userAgent.toLowerCase();
+      const isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
+      if (isIOS && !isStandalone() && !isDismissedRecently()) {
+        window.addEventListener('load', () => {
+          setTimeout(() => showDialog(true), 1200);
+        });
+      }
+    })();
   </script>
 </body>
 </html>
