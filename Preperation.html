@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
@@ -443,11 +442,26 @@
       border-radius: 1.6vw;
     }
 
+    .note-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2vw;
+      margin: 0 0 1.2vw 0;
+    }
+
+    .note-status {
+      font-size: 2.3vw;
+      font-weight: 600;
+      color: #910D2A;
+      opacity: 0.75;
+    }
+
     .note-title {
       font-size: 3.1vw;
       font-weight: 700;
       color: #910D2A;
-      margin: 0 0 1.2vw 0;
+      margin: 0;
     }
 
     /* Standard RTL Paragraph Text Inside Cards (.cmnt matching Design-Sample.html) */
@@ -459,6 +473,7 @@
       font-weight: 600;
       line-height: 1.75;
       color: #111111;
+      white-space: pre-line;
     }
 
     /* Bottom Exam Guidelines Card */
@@ -512,7 +527,7 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-top: 0.2vw solid rgba(145, 13, 42, 0.2);
-      display: flex;
+      display: none;
       justify-content: space-around;
       align-items: center;
       padding: 2.5vw 5vw;
@@ -791,9 +806,18 @@
         border-radius: 8px;
       }
 
+      .note-header {
+        margin-bottom: 6px;
+        gap: 8px;
+      }
+
+      .note-status {
+        font-size: 11.5px;
+      }
+
       .note-title {
         font-size: 14.5px;
-        margin-bottom: 6px;
+        margin-bottom: 0;
       }
 
       .cmnt {
@@ -914,7 +938,7 @@
         ڕێنماییەکانی تاقیکردنەوە
       </div>
       <div class="item">
-        <p class="cmnt">
+        <p class="cmnt" id="examGuidelinesText">
           پێویستە قوتابیان لایەنی کەم ١٥ بۆ ٢٠ خولەک پێش دەستپێکردنی تاقیکردنەوە لە هۆڵی تاقیکردنەوە ئامادەبن و پێناسەی زانکۆ، قەڵەمی شین یان ڕەش، قەڵەمی دار، پلاستیک، ڕاستەکێش و ژمێرەری ڕێگەپێدراویان (ئەگەر بۆ وانەکە پێویست بوو) پێ بێت و مۆبایل و کاتژمێری زیرەک لە دەرەوەی هۆڵ یان لە شوێنی دیاریکراو دابنێن. هەر قوتابییەک دەبێت لە شوێن و ژمارەی دانیشتنی تایبەتی خۆی دابنیشێت و پێش دابەشکردنی پرسیارەکان بە هێمنی بمێنێتەوە، و بە هیچ شێوەیەک پێش ڕەزامەندی چاودێرانی هۆڵ لاپەڕەی پرسیارەکان نەکاتەوە و لە کاتی کۆتاییهاتنیشدا بەبێ مۆڵەت شوێنەکەی بەجێ نەهێڵێت.
         </p>
       </div>
@@ -922,15 +946,16 @@
 
   </div>
 
-  <!-- 3. Fixed Bottom Navigation Dock (Back left, Refresh right) -->
-  <div class="app-bottom-nav">
-    <button type="button" class="nav-btn" onclick="if (document.referrer) { window.location.href = document.referrer; } else { window.history.back(); }">
-      <span>←</span> گەڕانەوە
-    </button>
-    <button type="button" class="nav-btn" onclick="window.location.reload();">
-      <span>↻</span> نوێکردنەوە
-    </button>
-  </div>
+<!-- 3. Fixed Bottom Navigation Dock (Link left, Refresh right) -->
+<div class="app-bottom-nav">
+  <a href="https://graphic-st2dy.github.io/salahaddin-university/A1/index.html" class="nav-btn">
+    <span>←</span> گەڕانەوە
+  </a>
+  <button type="button" class="nav-btn" onclick="window.location.reload();">
+    <span>↻</span> نوێکردنەوە
+  </button>
+</div>
+
 
   <!-- Unavailable File Dialog -->
   <div id="fileDialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="fileDialogTitle" aria-hidden="true">
@@ -952,6 +977,18 @@
     //  All files load from the relative path: Courses/<filename>
     //  To update notes for each course, simply edit the `note` text below.
     // =========================================================================
+    // =========================================================================
+    //  FIREBASE REALTIME DATABASE CONFIGURATION
+    //  Replace FIREBASE_DB_URL with your real Firebase RTDB URL (no trailing /)
+    //  Database path:  Salahaddin-University/Mathematics-Dipartment/final_prep_2026_2027/notes/<course-id>
+    //  Keys:           calculus, foundations, physics, psychology,
+    //                  computer-skills, english
+    // =========================================================================
+    const FIREBASE_DB_URL = "https://cognito-f1f7b-default-rtdb.firebaseio.com";
+    const FIREBASE_NOTES_PATH = "Salahaddin-University/Mathematics-Dipartment/Salahaddin-University/Mathematics-Dipartment/final_prep_2026_2027/notes";
+    const DEFAULT_NOTE = "هیچ زانیارییەک بەردەست نیە";
+    const EXAM_GUIDELINES_KEY = "exam-guidelines";
+
     const BASE_PATH = "Courses/";
     const COURSEBOOKS_FOLDER = "Coursebooks";
 
@@ -959,7 +996,7 @@
       {
         id: "calculus",
         folder: "Calculus I",
-        titleKu: "کالکوڵەس ١",
+        titleKu: "کالکوڵەس I",
         titleEn: "Calculus I",
         coursebook: {
           title: "Calculus-I.pdf",
@@ -1173,6 +1210,7 @@
 
     // Track open accordion IDs
     const openIds = new Set(["calculus"]);
+    let notesStatusText = "";
 
     const accordionListEl = document.getElementById("accordionList");
     const emptyStateEl = document.getElementById("emptyState");
@@ -1306,8 +1344,11 @@
                   ` : ""}
 
                   <div class="note-box">
-                    <div class="note-title">تێبینی و ڕوونکردنەوە</div>
-                    <p class="cmnt">${escapeHtml(course.note)}</p>
+                    <div class="note-header">
+                      <div class="note-title">تێبینی و ڕوونکردنەوە</div>
+                      <span class="note-status" data-note-status="${escapeHtml(course.id)}">${notesStatusText}</span>
+                    </div>
+                    <p class="cmnt" data-note-body="${escapeHtml(course.id)}">${escapeHtml(course.note)}</p>
                   </div>
                 </div>
               </div>
@@ -1442,9 +1483,74 @@
       }
     });
 
-    // Initial render
+    // Update only the rendered note text and status (keeps open/closed state intact)
+    function updateNoteElements() {
+      COURSES.forEach((course) => {
+        const bodyEl = accordionListEl.querySelector(`[data-note-body="${course.id}"]`);
+        if (bodyEl) {
+          bodyEl.textContent = course.note;
+        }
+        const statusEl = accordionListEl.querySelector(`[data-note-status="${course.id}"]`);
+        if (statusEl) {
+          statusEl.textContent = notesStatusText;
+        }
+      });
+    }
+
+    function isFirebaseConfigured() {
+      return (
+        typeof FIREBASE_DB_URL === "string" &&
+        FIREBASE_DB_URL.startsWith("https://") &&
+        !FIREBASE_DB_URL.includes("YOUR_PROJECT_ID")
+      );
+    }
+
+    async function loadNotesFromFirebase() {
+      if (!isFirebaseConfigured()) {
+        notesStatusText = "";
+        updateNoteElements();
+        return;
+      }
+
+      notesStatusText = "بارکردن...";
+      updateNoteElements();
+
+      const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, "");
+      const endpoint = `${cleanBase}/${FIREBASE_NOTES_PATH}.json`;
+
+      try {
+        const res = await fetch(endpoint, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          COURSES.forEach((course) => {
+            const raw = data[course.id];
+            if (typeof raw === "string" && raw.trim().length > 0) {
+              course.note = raw;
+            } else {
+              course.note = DEFAULT_NOTE;
+            }
+          });
+
+          const examEl = document.getElementById("examGuidelinesText");
+          const rawExam = data[EXAM_GUIDELINES_KEY];
+          if (examEl && typeof rawExam === "string" && rawExam.trim().length > 0) {
+            examEl.textContent = rawExam;
+          }
+        }
+        notesStatusText = "";
+      } catch (_err) {
+        notesStatusText = "ئۆفلاین";
+      }
+
+      updateNoteElements();
+    }
+
+    // Initial render + fetch live notes from Firebase
     renderCourses();
+    loadNotesFromFirebase();
   </script>
 </body>
 </html>
-```
