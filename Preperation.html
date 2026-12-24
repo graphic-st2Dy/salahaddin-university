@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
   <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>کتێب و چاپتەرەکان - Courses</title>
+  <title>ئامادەکاری بۆ فاینەڵ 2026-2027</title>
   <style>
     /* =====================================================================
        DESIGN SYSTEM (Matched to Design-Sample.html)
@@ -59,7 +60,7 @@
     .label h1 {
       padding: 0;
       margin: auto;
-      font-size: 5.2vw;
+      font-size: 4.5vw;
       font-weight: 700;
       text-align: center;
       user-select: none;
@@ -302,25 +303,19 @@
 
     .file-link {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2.5vw;
-      padding: 2.5vw 3vw;
+      flex-direction: column;
+      gap: 2.2vw;
+      padding: 2.6vw 3vw;
       background-color: #fafafa;
       border: 0.25vw solid rgba(145, 13, 42, 0.2);
       border-radius: 1.8vw;
-      text-decoration: none;
       color: #111111;
-      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .file-link:hover {
       background-color: #fdf2f4;
       border-color: #910D2A;
-    }
-
-    .file-link:active {
-      transform: scale(0.985);
     }
 
     .file-link.coursebook {
@@ -389,15 +384,53 @@
       color: #910D2A;
     }
 
-    .open-icon {
+    .file-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2vw;
       flex-shrink: 0;
-      font-size: 2.7vw;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2vw;
+      text-decoration: none;
+      font-size: 2.8vw;
       font-weight: 700;
-      color: #910D2A;
-      background-color: rgba(145, 13, 42, 0.09);
-      padding: 1.4vw 2.4vw;
+      padding: 1.6vw 3.2vw;
       border-radius: 1.4vw;
       white-space: nowrap;
+      transition: background-color 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .open-btn {
+      color: #910D2A;
+      background-color: rgba(145, 13, 42, 0.09);
+      border: 0.25vw solid rgba(145, 13, 42, 0.25);
+    }
+
+    .open-btn:hover {
+      background-color: rgba(145, 13, 42, 0.16);
+      border-color: #910D2A;
+    }
+
+    .download-btn {
+      color: #ffffff;
+      background-color: #910D2A;
+      border: 0.25vw solid #910D2A;
+    }
+
+    .download-btn:hover {
+      background-color: #bf0029;
+      border-color: #bf0029;
     }
 
     /* Course Note / Description Box */
@@ -710,6 +743,9 @@
       }
 
       .file-link {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
         padding: 12px 14px;
         border-width: 1px;
         border-radius: 9px;
@@ -732,10 +768,20 @@
         gap: 10px;
       }
 
-      .open-icon {
+      .file-actions {
+        gap: 8px;
+      }
+
+      .action-btn {
         font-size: 12.5px;
-        padding: 6px 12px;
+        padding: 7px 13px;
         border-radius: 7px;
+        gap: 5px;
+      }
+
+      .open-btn,
+      .download-btn {
+        border-width: 1px;
       }
 
       .note-box {
@@ -832,7 +878,7 @@
 
   <!-- 1. Top Page Header -->
   <div class="label">
-    <h1>کتێب و چاپتەرەکان</h1>
+    <h1>ئامادەکاری بۆ فاینەڵ 2026-2027</h1>
   </div>
 
   <!-- 2. Main Content Container -->
@@ -1137,21 +1183,44 @@
       const href = buildPdfUrl(folder, item.file);
       const nameClass = item.isLtr ? "file-name ltr" : "file-name";
       const linkClass = isCoursebook ? "file-link coursebook" : "file-link";
+      const safeName = escapeHtml(item.title);
+      const safeFile = escapeHtml(item.file);
+      const availAttr = item.available === false ? "false" : "true";
       return `
         <li>
-          <a class="${linkClass}" href="${href}" target="_blank" rel="noopener" data-file-url="${href}" data-file-name="${escapeHtml(item.title)}" data-file-available="${item.available === false ? "false" : "true"}">
+          <div class="${linkClass}">
             <div class="file-info">
               <div class="pdf-badge">PDF</div>
               <div class="file-text">
-                <div class="${nameClass}">${escapeHtml(item.title)}</div>
+                <div class="${nameClass}">${safeName}</div>
                 <div class="file-sub">
                   <span>${escapeHtml(roleLabel)}</span>
                   <span class="size-pill">${escapeHtml(item.size)}</span>
                 </div>
               </div>
             </div>
-            <span class="open-icon">کردنەوە</span>
-          </a>
+            <div class="file-actions">
+              <a
+                class="action-btn open-btn"
+                href="${href}"
+                target="_blank"
+                rel="noopener"
+                data-file-url="${href}"
+                data-file-name="${safeName}"
+                data-file-action="open"
+                data-file-available="${availAttr}"
+              >کردنەوە</a>
+              <a
+                class="action-btn download-btn"
+                href="${href}"
+                download="${safeFile}"
+                data-file-url="${href}"
+                data-file-name="${safeName}"
+                data-file-action="download"
+                data-file-available="${availAttr}"
+              ><span>↓</span> داگرتن</a>
+            </div>
+          </div>
         </li>
       `;
     }
@@ -1344,18 +1413,32 @@
       }
 
       e.preventDefault();
+      const action = link.getAttribute("data-file-action") || "open";
+      const proceedWithAction = () => {
+        if (action === "download") {
+          const tempLink = document.createElement("a");
+          tempLink.href = url;
+          tempLink.download = link.getAttribute("download") || filename;
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          document.body.removeChild(tempLink);
+        } else {
+          window.open(url, "_blank", "noopener");
+        }
+      };
+
       try {
         const res = await fetch(url, { method: "HEAD" });
         if (res.status === 404) {
           showUnavailableDialog(filename);
         } else if (res.ok || res.status === 405 || res.status === 0) {
-          window.open(url, "_blank", "noopener");
+          proceedWithAction();
         } else {
           showUnavailableDialog(filename);
         }
       } catch (_err) {
-        // Fallback: open the link directly unless the server explicitly returned 404
-        window.open(url, "_blank", "noopener");
+        // Fallback: proceed unless the server explicitly returned 404
+        proceedWithAction();
       }
     });
 
@@ -1364,3 +1447,4 @@
   </script>
 </body>
 </html>
+```
