@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>کتێب و چاپتەرەکان - Courses</title>
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM (Matched to Design-Sample.html)
+       - Theme: Clean White background with Deep Crimson accents
+       - Primary Color: #910D2A
+       - Gradient (Card Headers): linear-gradient(to top, #7f001b, #b20026)
+       - Hover Color: #bf0029
+       - Layout: Mobile-first using vw units (capped for desktop), Flexbox column, RTL
+       - Fixed UI: Top header (.label) + Glassmorphic Bottom Nav (.app-bottom-nav)
+       - Data Source Path: Courses/
+       ===================================================================== */
+
+    * {
+      -webkit-user-drag: none;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+      background-color: #ffffff;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 0;
+      margin: 0;
+      padding-bottom: 24vw;
+      overflow-x: hidden;
+      font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #111111;
+    }
+
+    /* Top Header Bar */
+    .label {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+      background-color: #910D2A;
+      border-bottom: 1px solid #000000;
+      height: 13vw;
+      width: 100%;
+      padding: 0 4vw;
+      margin: 0;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      box-shadow: 0 0.6vw 2vw rgba(0, 0, 0, 0.18);
+    }
+
+    .label h1 {
+      padding: 0;
+      margin: auto;
+      font-size: 5.2vw;
+      font-weight: 700;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* Main Scrollable Content Area */
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 720px;
+      padding: 0 0 12vw 0;
+    }
+
+    /* Intro Hint Line */
+    .page-subtitle {
+      width: 88vw;
+      max-width: 640px;
+      margin: 5vw auto 0 auto;
+      padding: 2.5vw 3.5vw;
+      background-color: #fdf2f4;
+      border-right: 1vw solid #910D2A;
+      border-radius: 1.5vw;
+      font-size: 3.1vw;
+      font-weight: 600;
+      line-height: 1.7;
+      color: #3a121b;
+    }
+
+    /* Quick Search & Controls Bar */
+    .tools-bar {
+      width: 88vw;
+      max-width: 640px;
+      margin: 4vw auto 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 2vw;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 10vw;
+      padding: 0 3.5vw;
+      border: 0.35vw solid rgba(145, 13, 42, 0.35);
+      border-radius: 2vw;
+      font-size: 3.3vw;
+      font-family: inherit;
+      color: #111111;
+      background-color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: #910D2A;
+      box-shadow: 0 0 0 0.8vw rgba(145, 13, 42, 0.12);
+    }
+
+    .toggle-all-btn {
+      height: 10vw;
+      padding: 0 3.5vw;
+      border: none;
+      border-radius: 2vw;
+      background-color: #910D2A;
+      color: #ffffff;
+      font-size: 2.9vw;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .toggle-all-btn:hover {
+      background-color: #bf0029;
+    }
+
+    .toggle-all-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Course Accordion Wrapper */
+    .accordion-list {
+      width: 88vw;
+      max-width: 640px;
+      margin: 4vw auto 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4vw;
+    }
+
+    /* Individual Course Card (.items matching Design-Sample.html) */
+    .items {
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      box-shadow: 0 0 2.5vw rgba(0, 0, 0, 0.22);
+      border-radius: 2vw;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    /* Course Dropdown Header (.labels matching Design-Sample.html) */
+    .course-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2vw;
+      background: linear-gradient(to top, #7f001b, #b20026);
+      color: #ffffff;
+      min-height: 12.5vw;
+      width: 100%;
+      margin: 0;
+      padding: 2vw 4vw;
+      border: none;
+      text-align: right;
+      cursor: pointer;
+      font-family: inherit;
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+
+    .course-header:hover {
+      filter: brightness(1.08);
+    }
+
+    .course-header:active {
+      filter: brightness(0.95);
+    }
+
+    .course-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4vw;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .course-title-ku {
+      font-weight: 700;
+      font-size: 4vw;
+      line-height: 1.3;
+    }
+
+    .course-title-en {
+      font-size: 2.7vw;
+      font-weight: 500;
+      opacity: 0.9;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .course-meta {
+      display: flex;
+      align-items: center;
+      gap: 2vw;
+      flex-shrink: 0;
+    }
+
+    .file-count-badge {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 0.8vw 2.4vw;
+      font-size: 2.6vw;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chevron {
+      width: 5vw;
+      height: 5vw;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.28s ease;
+      font-size: 3.6vw;
+      line-height: 1;
+    }
+
+    .items.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Animated Dropdown Panel */
+    .course-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s ease;
+    }
+
+    .items.open .course-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .course-panel-inner {
+      overflow: hidden;
+    }
+
+    /* Card Body Wrapper (.item matching Design-Sample.html) */
+    .item {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      margin: 0;
+      padding: 3.5vw;
+      gap: 3vw;
+    }
+
+    /* Section Label inside Dropdown (Coursebook / Chapters) */
+    .section-tag {
+      font-size: 2.9vw;
+      font-weight: 700;
+      color: #910D2A;
+      margin: 0.5vw 0 -1vw 0;
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+    }
+
+    .section-tag::after {
+      content: "";
+      flex: 1;
+      height: 0.25vw;
+      background-color: rgba(145, 13, 42, 0.18);
+    }
+
+    /* PDF File List */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2vw;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .file-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5vw;
+      padding: 2.5vw 3vw;
+      background-color: #fafafa;
+      border: 0.25vw solid rgba(145, 13, 42, 0.2);
+      border-radius: 1.8vw;
+      text-decoration: none;
+      color: #111111;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .file-link:hover {
+      background-color: #fdf2f4;
+      border-color: #910D2A;
+    }
+
+    .file-link:active {
+      transform: scale(0.985);
+    }
+
+    .file-link.coursebook {
+      background-color: #fff6f7;
+      border-color: rgba(145, 13, 42, 0.45);
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 2.5vw;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pdf-badge {
+      flex-shrink: 0;
+      width: 9vw;
+      height: 9vw;
+      border-radius: 1.6vw;
+      background: linear-gradient(to top, #7f001b, #b20026);
+      color: #ffffff;
+      font-size: 2.3vw;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.04em;
+      direction: ltr;
+    }
+
+    .file-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5vw;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-size: 3.15vw;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .file-name.ltr {
+      direction: ltr;
+      text-align: right;
+    }
+
+    .file-sub {
+      display: flex;
+      align-items: center;
+      gap: 2vw;
+      font-size: 2.5vw;
+      color: #666666;
+      font-weight: 500;
+      flex-wrap: wrap;
+    }
+
+    .size-pill {
+      direction: ltr;
+      font-weight: 600;
+      color: #910D2A;
+    }
+
+    .open-icon {
+      flex-shrink: 0;
+      font-size: 2.7vw;
+      font-weight: 700;
+      color: #910D2A;
+      background-color: rgba(145, 13, 42, 0.09);
+      padding: 1.4vw 2.4vw;
+      border-radius: 1.4vw;
+      white-space: nowrap;
+    }
+
+    /* Course Note / Description Box */
+    .note-box {
+      margin-top: 1vw;
+      padding: 3vw 3.5vw;
+      background-color: #fdf6f7;
+      border: 0.25vw solid rgba(145, 13, 42, 0.25);
+      border-right: 1.1vw solid #910D2A;
+      border-radius: 1.6vw;
+    }
+
+    .note-title {
+      font-size: 3.1vw;
+      font-weight: 700;
+      color: #910D2A;
+      margin: 0 0 1.2vw 0;
+    }
+
+    /* Standard RTL Paragraph Text Inside Cards (.cmnt matching Design-Sample.html) */
+    .cmnt {
+      width: 100%;
+      direction: rtl;
+      margin: 0;
+      font-size: 3.15vw;
+      font-weight: 600;
+      line-height: 1.75;
+      color: #111111;
+    }
+
+    /* Bottom Exam Guidelines Card */
+    .exam-card {
+      width: 88vw;
+      max-width: 640px;
+      margin: 7vw auto 0 auto;
+    }
+
+    .exam-card .labels {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(to top, #7f001b, #b20026);
+      color: #ffffff;
+      min-height: 11vw;
+      width: 100%;
+      margin: 0;
+      padding: 2vw 4vw;
+      direction: rtl;
+      font-weight: 700;
+      font-size: 4vw;
+    }
+
+    .exam-card .item {
+      padding: 4vw;
+      background-color: #fffbfc;
+    }
+
+    .empty-state {
+      width: 88vw;
+      max-width: 640px;
+      margin: 6vw auto 0 auto;
+      padding: 6vw 4vw;
+      text-align: center;
+      background-color: #fafafa;
+      border: 0.3vw dashed rgba(145, 13, 42, 0.35);
+      border-radius: 2vw;
+      color: #555555;
+      font-size: 3.3vw;
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation Dock Styling (Matched to Design-Sample.html) */
+    .app-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      direction: ltr; /* Back left, Refresh right */
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 0.2vw solid rgba(145, 13, 42, 0.2);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 2.5vw 5vw;
+      z-index: 1000;
+      box-shadow: 0 -0.5vw 2vw rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-btn {
+      background-color: #910D2A;
+      color: #ffffff;
+      border: none;
+      border-radius: 1.5vw;
+      padding: 2.2vw 5.5vw;
+      font-size: 3.2vw;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+      cursor: pointer;
+      box-shadow: 0 0.5vw 1vw rgba(145, 13, 42, 0.2);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      font-family: inherit;
+      user-select: none;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nav-btn:hover {
+      background-color: #bf0029;
+    }
+
+    /* In-Page Dialog Modal (for unavailable files) */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5vw;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .dialog-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dialog-box {
+      width: 100%;
+      max-width: 78vw;
+      background-color: #ffffff;
+      border-radius: 2.5vw;
+      overflow: hidden;
+      box-shadow: 0 2vw 6vw rgba(0, 0, 0, 0.35);
+      transform: scale(0.94);
+      transition: transform 0.2s ease;
+      direction: rtl;
+    }
+
+    .dialog-backdrop.show .dialog-box {
+      transform: scale(1);
+    }
+
+    .dialog-header {
+      background: linear-gradient(to top, #7f001b, #b20026);
+      color: #ffffff;
+      padding: 2.8vw 4vw;
+      font-size: 4vw;
+      font-weight: 700;
+    }
+
+    .dialog-body {
+      padding: 5.5vw 4vw 4vw 4vw;
+      text-align: center;
+    }
+
+    .dialog-message {
+      margin: 0;
+      font-size: 3.8vw;
+      font-weight: 700;
+      color: #111111;
+      line-height: 1.6;
+    }
+
+    .dialog-sub {
+      margin: 1.8vw 0 0 0;
+      font-size: 2.8vw;
+      font-weight: 500;
+      color: #666666;
+      direction: ltr;
+      word-break: break-word;
+    }
+
+    .dialog-actions {
+      padding: 0 4vw 4vw 4vw;
+      display: flex;
+      justify-content: center;
+    }
+
+    .dialog-ok-btn {
+      background-color: #910D2A;
+      color: #ffffff;
+      border: none;
+      border-radius: 1.8vw;
+      padding: 2.2vw 8vw;
+      font-size: 3.3vw;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .dialog-ok-btn:hover {
+      background-color: #bf0029;
+    }
+
+    .dialog-ok-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Desktop / Tablet Sizing Cap (Keeps vw feel on mobile, crisp on wide screens) */
+    @media (min-width: 600px) {
+      body {
+        padding-bottom: 100px;
+      }
+
+      .label {
+        height: 64px;
+        padding: 0 24px;
+      }
+
+      .label h1 {
+        font-size: 24px;
+      }
+
+      .container {
+        padding-bottom: 48px;
+      }
+
+      .page-subtitle {
+        margin-top: 24px;
+        padding: 12px 18px;
+        border-right-width: 5px;
+        border-radius: 8px;
+        font-size: 14.5px;
+      }
+
+      .tools-bar {
+        margin-top: 18px;
+        gap: 10px;
+      }
+
+      .search-input {
+        height: 44px;
+        padding: 0 14px;
+        border-width: 1.5px;
+        border-radius: 10px;
+        font-size: 14.5px;
+      }
+
+      .toggle-all-btn {
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+      }
+
+      .accordion-list {
+        margin-top: 20px;
+        gap: 18px;
+      }
+
+      .items {
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      }
+
+      .course-header {
+        min-height: 58px;
+        padding: 12px 20px;
+        gap: 12px;
+      }
+
+      .course-title-ku {
+        font-size: 18px;
+      }
+
+      .course-title-en {
+        font-size: 12.5px;
+      }
+
+      .file-count-badge {
+        padding: 4px 11px;
+        font-size: 12px;
+      }
+
+      .chevron {
+        width: 24px;
+        height: 24px;
+        font-size: 16px;
+      }
+
+      .item {
+        padding: 18px;
+        gap: 14px;
+      }
+
+      .section-tag {
+        font-size: 13.5px;
+        margin: 2px 0 -4px 0;
+        gap: 8px;
+      }
+
+      .section-tag::after {
+        height: 1px;
+      }
+
+      .file-list {
+        gap: 10px;
+      }
+
+      .file-link {
+        padding: 12px 14px;
+        border-width: 1px;
+        border-radius: 9px;
+        gap: 12px;
+      }
+
+      .pdf-badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        font-size: 11px;
+      }
+
+      .file-name {
+        font-size: 14.5px;
+      }
+
+      .file-sub {
+        font-size: 12px;
+        gap: 10px;
+      }
+
+      .open-icon {
+        font-size: 12.5px;
+        padding: 6px 12px;
+        border-radius: 7px;
+      }
+
+      .note-box {
+        padding: 14px 16px;
+        border-width: 1px;
+        border-right-width: 5px;
+        border-radius: 8px;
+      }
+
+      .note-title {
+        font-size: 14.5px;
+        margin-bottom: 6px;
+      }
+
+      .cmnt {
+        font-size: 14.5px;
+      }
+
+      .exam-card {
+        margin-top: 28px;
+      }
+
+      .exam-card .labels {
+        min-height: 50px;
+        padding: 12px 20px;
+        font-size: 18px;
+      }
+
+      .exam-card .item {
+        padding: 18px 20px;
+      }
+
+      .empty-state {
+        margin-top: 24px;
+        padding: 28px 20px;
+        border-width: 1.5px;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+
+      .app-bottom-nav {
+        padding: 12px 24px;
+        border-top-width: 1px;
+      }
+
+      .nav-btn {
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-size: 15px;
+        gap: 8px;
+      }
+
+      .dialog-backdrop {
+        padding: 24px;
+      }
+
+      .dialog-box {
+        max-width: 380px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      }
+
+      .dialog-header {
+        padding: 12px 18px;
+        font-size: 17px;
+      }
+
+      .dialog-body {
+        padding: 24px 18px 18px 18px;
+      }
+
+      .dialog-message {
+        font-size: 17px;
+      }
+
+      .dialog-sub {
+        margin-top: 8px;
+        font-size: 12.5px;
+      }
+
+      .dialog-actions {
+        padding: 0 18px 18px 18px;
+      }
+
+      .dialog-ok-btn {
+        border-radius: 8px;
+        padding: 9px 32px;
+        font-size: 14.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Page Header -->
+  <div class="label">
+    <h1>کتێب و چاپتەرەکان</h1>
+  </div>
+
+  <!-- 2. Main Content Container -->
+  <div class="container">
+
+    <p class="page-subtitle">
+      بۆ بینین و داگرتنی کۆرسبووک، چاپتەرەکان و تێبینییە گرنگەکانی تاقیکردنەوەی هەر وانەیەک، کلیک لەسەر ناوی وانەکە بکە.
+    </p>
+
+    <!-- Search & Expand/Collapse All -->
+    <div class="tools-bar">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="گەڕان لە وانە یان چاپتەرەکاندا..."
+        aria-label="گەڕان لە وانە یان چاپتەرەکاندا"
+      >
+      <button type="button" id="toggleAllBtn" class="toggle-all-btn">
+        کردنەوەی هەمووی
+      </button>
+    </div>
+
+    <!-- Course Dropdown List (Rendered dynamically from COURSES data below) -->
+    <div id="accordionList" class="accordion-list"></div>
+    <div id="emptyState" class="empty-state" hidden>
+      هیچ وانە یان فایلێک نەدۆزرایەوە بەپێی ئەم گەڕانە.
+    </div>
+
+    <!-- Single Exam Guidelines Paragraph Beneath All Courses -->
+    <div class="items exam-card">
+      <div class="labels">
+        ڕێنماییەکانی تاقیکردنەوە
+      </div>
+      <div class="item">
+        <p class="cmnt">
+          پێویستە قوتابیان لایەنی کەم ١٥ بۆ ٢٠ خولەک پێش دەستپێکردنی تاقیکردنەوە لە هۆڵی تاقیکردنەوە ئامادەبن و پێناسەی زانکۆ، قەڵەمی شین یان ڕەش، قەڵەمی دار، پلاستیک، ڕاستەکێش و ژمێرەری ڕێگەپێدراویان (ئەگەر بۆ وانەکە پێویست بوو) پێ بێت و مۆبایل و کاتژمێری زیرەک لە دەرەوەی هۆڵ یان لە شوێنی دیاریکراو دابنێن. هەر قوتابییەک دەبێت لە شوێن و ژمارەی دانیشتنی تایبەتی خۆی دابنیشێت و پێش دابەشکردنی پرسیارەکان بە هێمنی بمێنێتەوە، و بە هیچ شێوەیەک پێش ڕەزامەندی چاودێرانی هۆڵ لاپەڕەی پرسیارەکان نەکاتەوە و لە کاتی کۆتاییهاتنیشدا بەبێ مۆڵەت شوێنەکەی بەجێ نەهێڵێت.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 3. Fixed Bottom Navigation Dock (Back left, Refresh right) -->
+  <div class="app-bottom-nav">
+    <button type="button" class="nav-btn" onclick="if (document.referrer) { window.location.href = document.referrer; } else { window.history.back(); }">
+      <span>←</span> گەڕانەوە
+    </button>
+    <button type="button" class="nav-btn" onclick="window.location.reload();">
+      <span>↻</span> نوێکردنەوە
+    </button>
+  </div>
+
+  <!-- Unavailable File Dialog -->
+  <div id="fileDialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="fileDialogTitle" aria-hidden="true">
+    <div class="dialog-box">
+      <div class="dialog-header" id="fileDialogTitle">ئاگاداری</div>
+      <div class="dialog-body">
+        <p class="dialog-message" id="fileDialogMessage">فایل بەردەست نیە</p>
+        <p class="dialog-sub" id="fileDialogFilename"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="fileDialogCloseBtn" class="dialog-ok-btn">باشە</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    //  DATA CONFIGURATION
+    //  All files load from the relative path: Courses/<filename>
+    //  To update notes for each course, simply edit the `note` text below.
+    // =========================================================================
+    const BASE_PATH = "Courses/";
+    const COURSEBOOKS_FOLDER = "Coursebooks";
+
+    const COURSES = [
+      {
+        id: "calculus",
+        folder: "Calculus I",
+        titleKu: "کالکوڵەس ١",
+        titleEn: "Calculus I",
+        coursebook: {
+          title: "Calculus-I.pdf",
+          file: "Calculus-I.pdf",
+          size: "628.76 KB",
+          isLtr: true
+        },
+        chapters: [
+          {
+            title: "Chapter-1 [Functions].pdf",
+            file: "Chapter-1 [Functions].pdf",
+            size: "1.3 MB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-2 [Limits & Continuity].pdf",
+            file: "Chapter-2 [Limits & Continuity].pdf",
+            size: "1.1 MB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-3 [Transcendental Functions].pdf",
+            file: "Chapter-3 [Transcendental Functions].pdf",
+            size: "759.9 KB",
+            isLtr: true
+          }
+        ],
+        note: "هیچ زانیارییەک بەردەست نیە"
+      },
+      {
+        id: "foundations",
+        folder: "Foundations of Mathematics",
+        titleKu: "بنەماکانی بیرکاری",
+        titleEn: "Foundations of Mathematics",
+        coursebook: {
+          title: "Foundatios-of-Mathematics.pdf",
+          file: "Foundatios-of-Mathematics.pdf",
+          size: "837.15 KB",
+          isLtr: true
+        },
+        chapters: [
+          {
+            title: "Chapter-1 [Mathematical Logic].pdf",
+            file: "Chapter-1 [Mathematical Logic].pdf",
+            size: "4.7 MB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-2 [Set Theory].pdf",
+            file: "Chapter-2 [Set Theory].pdf",
+            size: "351.1 KB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-3 [Relation].pdf",
+            file: "Chapter-3 [Relation].pdf",
+            size: "519.4 KB",
+            isLtr: true
+          }
+        ],
+        note: "هیچ زانیارییەک بەردەست نیە"
+      },
+      {
+        id: "physics",
+        folder: "Physics",
+        titleKu: "فیزیای گشتی",
+        titleEn: "General Physics",
+        coursebook: {
+          title: "General-Physics.pdf",
+          file: "General-Physics.pdf",
+          size: "530.98 KB",
+          isLtr: true
+        },
+        chapters: [
+          {
+            title: "Chapter-1 [Physics and Mathematics].pdf",
+            file: "Chapter-1 [Physics and Mathematics].pdf",
+            size: "710.7 KB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-2 [Units and Measurements].pdf",
+            file: "Chapter-2 [Units and Measurements].pdf",
+            size: "914.7 KB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-3 [Vectors].pdf",
+            file: "Chapter-3 [Vectors].pdf",
+            size: "699.6 KB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-4 [Motion in One & Two Dimensions].pdf",
+            file: "Chapter-4 [Motion in One & Two Dimensions].pdf",
+            size: "783.5 KB",
+            isLtr: true
+          },
+          {
+            title: "Chapter-5 [Forces & Laws of Motion].pdf",
+            file: "Chapter-5 [Forces & Laws of Motion].pdf",
+            size: "723.8 KB",
+            isLtr: true
+          }
+        ],
+        note: "هیچ زانیارییەک بەردەست نیە"
+      },
+      {
+        id: "psychology",
+        folder: "Psychology",
+        titleKu: "دەروونزانی",
+        titleEn: "Psychology",
+        coursebook: {
+          title: "Psychology.pdf",
+          file: "Psychology.pdf",
+          size: "694.54 KB",
+          isLtr: true
+        },
+        chapters: [
+          {
+            title: "بۆماوە و ژینگە.pdf",
+            file: "بۆماوە و ژینگە.pdf",
+            size: "228.1 KB",
+            isLtr: false
+          },
+          {
+            title: "پاڵنەر.pdf",
+            file: "پاڵنەر.pdf",
+            size: "864.6 KB",
+            isLtr: false
+          },
+          {
+            title: "دەروونزانی.pdf",
+            file: "دەروونزانی.pdf",
+            size: "939.1 KB",
+            isLtr: false
+          },
+          {
+            title: "هەڵچوونەکان.pdf",
+            file: "هەڵچوونەکان.pdf",
+            size: "861.8 KB",
+            isLtr: false
+          }
+        ],
+        note: "هیچ زانیارییەک بەردەست نیە"
+      },
+      {
+        id: "computer-skills",
+        folder: "Computer Skills",
+        titleKu: "کارامەییەکانی کۆمپیوتەر",
+        titleEn: "Computer Skills",
+        coursebook: {
+          title: "Computer-Skills.pdf",
+          file: "Computer-Skills.pdf",
+          size: "558.33 KB",
+          isLtr: true
+        },
+        chapters: [
+          {
+            title: "Computer-Skills [Book].pdf",
+            file: "Computer-Skills [Book].pdf",
+            size: "19.1 MB",
+            isLtr: true
+          }
+        ],
+        note: "هیچ زانیارییەک بەردەست نیە"
+      },
+      {
+        id: "english",
+        folder: "English",
+        titleKu: "ئینگلیزی گشتی",
+        titleEn: "General English",
+        coursebook: {
+          title: "English-for-University-Students.pdf",
+          file: "English-for-University-Students.pdf",
+          size: "322.47 KB",
+          isLtr: true
+        },
+        chapters: [
+          {
+            title: "General-English [Book].pdf",
+            file: "General-English [Book].pdf",
+            size: "7.4 MB",
+            isLtr: true
+          }
+        ],
+        note: "هیچ زانیارییەک بەردەست نیە"
+      }
+    ];
+
+    // Helper: Safely build URL for relative PDF path inside Courses/<folder>/<filename>
+    function buildPdfUrl(folder, filename) {
+      return BASE_PATH + encodeURIComponent(folder) + "/" + encodeURIComponent(filename);
+    }
+
+    // Helper: Escape text for safe HTML injection
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Helper: Convert ASCII digits to Eastern Arabic/Kurdish digits
+    function toKuDigits(num) {
+      const digits = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+      return String(num).replace(/\d/g, (d) => digits[Number(d)]);
+    }
+
+    // Track open accordion IDs
+    const openIds = new Set(["calculus"]);
+
+    const accordionListEl = document.getElementById("accordionList");
+    const emptyStateEl = document.getElementById("emptyState");
+    const searchInputEl = document.getElementById("searchInput");
+    const toggleAllBtnEl = document.getElementById("toggleAllBtn");
+
+    function buildFileItemHtml(item, folder, roleLabel, isCoursebook) {
+      const href = buildPdfUrl(folder, item.file);
+      const nameClass = item.isLtr ? "file-name ltr" : "file-name";
+      const linkClass = isCoursebook ? "file-link coursebook" : "file-link";
+      return `
+        <li>
+          <a class="${linkClass}" href="${href}" target="_blank" rel="noopener" data-file-url="${href}" data-file-name="${escapeHtml(item.title)}" data-file-available="${item.available === false ? "false" : "true"}">
+            <div class="file-info">
+              <div class="pdf-badge">PDF</div>
+              <div class="file-text">
+                <div class="${nameClass}">${escapeHtml(item.title)}</div>
+                <div class="file-sub">
+                  <span>${escapeHtml(roleLabel)}</span>
+                  <span class="size-pill">${escapeHtml(item.size)}</span>
+                </div>
+              </div>
+            </div>
+            <span class="open-icon">کردنەوە</span>
+          </a>
+        </li>
+      `;
+    }
+
+    function updateToggleAllButton(visibleCourses) {
+      if (visibleCourses.length === 0) {
+        toggleAllBtnEl.textContent = "کردنەوەی هەمووی";
+        toggleAllBtnEl.disabled = true;
+        toggleAllBtnEl.style.opacity = "0.55";
+        return;
+      }
+      toggleAllBtnEl.disabled = false;
+      toggleAllBtnEl.style.opacity = "1";
+      const allOpen = visibleCourses.every((c) => openIds.has(c.id));
+      toggleAllBtnEl.textContent = allOpen ? "داخستنی هەمووی" : "کردنەوەی هەمووی";
+    }
+
+    function getFilteredCourses() {
+      const q = searchInputEl.value.trim().toLowerCase();
+      if (!q) return COURSES;
+      return COURSES.filter((course) => {
+        if (course.titleKu.toLowerCase().includes(q)) return true;
+        if (course.titleEn.toLowerCase().includes(q)) return true;
+        if (course.coursebook && course.coursebook.title.toLowerCase().includes(q)) return true;
+        if (course.chapters.some((ch) => ch.title.toLowerCase().includes(q))) return true;
+        if (course.note.toLowerCase().includes(q)) return true;
+        return false;
+      });
+    }
+
+    function renderCourses() {
+      const query = searchInputEl.value.trim();
+      const filtered = getFilteredCourses();
+
+      if (filtered.length === 0) {
+        accordionListEl.innerHTML = "";
+        emptyStateEl.hidden = false;
+        updateToggleAllButton(filtered);
+        return;
+      }
+
+      emptyStateEl.hidden = true;
+
+      const html = filtered.map((course) => {
+        const isOpen = query ? true : openIds.has(course.id);
+        const totalFiles = (course.coursebook ? 1 : 0) + course.chapters.length;
+        const chapterLabel = course.chapters.length === 1 ? "کتێب / فایل" : "چاپتەر و فایلەکان";
+
+        return `
+          <div class="items${isOpen ? " open" : ""}" data-course-id="${escapeHtml(course.id)}">
+            <button
+              type="button"
+              class="course-header"
+              aria-expanded="${isOpen ? "true" : "false"}"
+              aria-controls="panel-${escapeHtml(course.id)}"
+              data-toggle-id="${escapeHtml(course.id)}"
+            >
+              <div class="course-title-wrap">
+                <span class="course-title-ku">${escapeHtml(course.titleKu)}</span>
+                <span class="course-title-en">${escapeHtml(course.titleEn)}</span>
+              </div>
+              <div class="course-meta">
+                <span class="file-count-badge">${toKuDigits(totalFiles)} فایل</span>
+                <span class="chevron" aria-hidden="true">▾</span>
+              </div>
+            </button>
+
+            <div class="course-panel" id="panel-${escapeHtml(course.id)}">
+              <div class="course-panel-inner">
+                <div class="item">
+                  ${course.coursebook ? `
+                    <div class="section-tag">کۆرسبووک</div>
+                    <ul class="file-list">
+                      ${buildFileItemHtml(course.coursebook, COURSEBOOKS_FOLDER, "کۆرسبووک", true)}
+                    </ul>
+                  ` : ""}
+
+                  ${course.chapters.length > 0 ? `
+                    <div class="section-tag">${chapterLabel}</div>
+                    <ul class="file-list">
+                      ${course.chapters.map((ch) => buildFileItemHtml(ch, course.folder, "چاپتەر / PDF", false)).join("")}
+                    </ul>
+                  ` : ""}
+
+                  <div class="note-box">
+                    <div class="note-title">تێبینی و ڕوونکردنەوە</div>
+                    <p class="cmnt">${escapeHtml(course.note)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      accordionListEl.innerHTML = html;
+      updateToggleAllButton(filtered);
+    }
+
+    // Event delegation for dropdown toggle
+    accordionListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-toggle-id]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-toggle-id");
+      const card = btn.closest(".items");
+      if (!card) return;
+
+      const currentlyOpen = card.classList.contains("open");
+      if (currentlyOpen) {
+        openIds.delete(id);
+        card.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      } else {
+        openIds.add(id);
+        card.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+      updateToggleAllButton(getFilteredCourses());
+    });
+
+    // Search filter
+    searchInputEl.addEventListener("input", () => {
+      renderCourses();
+    });
+
+    // Expand / Collapse all toggle
+    toggleAllBtnEl.addEventListener("click", () => {
+      const filtered = getFilteredCourses();
+      const allOpen = filtered.length > 0 && filtered.every((c) => openIds.has(c.id));
+      filtered.forEach((c) => {
+        if (allOpen) {
+          openIds.delete(c.id);
+        } else {
+          openIds.add(c.id);
+        }
+      });
+      renderCourses();
+    });
+
+    // Unavailable file dialog controls
+    const fileDialogEl = document.getElementById("fileDialog");
+    const fileDialogMessageEl = document.getElementById("fileDialogMessage");
+    const fileDialogFilenameEl = document.getElementById("fileDialogFilename");
+    const fileDialogCloseBtn = document.getElementById("fileDialogCloseBtn");
+
+    function showUnavailableDialog(filename) {
+      fileDialogMessageEl.textContent = "فایل بەردەست نیە";
+      fileDialogFilenameEl.textContent = filename || "";
+      fileDialogFilenameEl.style.display = filename ? "block" : "none";
+      fileDialogEl.classList.add("show");
+      fileDialogEl.setAttribute("aria-hidden", "false");
+    }
+
+    function hideUnavailableDialog() {
+      fileDialogEl.classList.remove("show");
+      fileDialogEl.setAttribute("aria-hidden", "true");
+    }
+
+    fileDialogCloseBtn.addEventListener("click", hideUnavailableDialog);
+    fileDialogEl.addEventListener("click", (e) => {
+      if (e.target === fileDialogEl) hideUnavailableDialog();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && fileDialogEl.classList.contains("show")) {
+        hideUnavailableDialog();
+      }
+    });
+
+    // Check file availability before opening PDF
+    // Note: On local file:// paths (Android WebView / local storage), fetch() is blocked
+    // by browser security and always throws, so only run fetch() on http/https.
+    accordionListEl.addEventListener("click", async (e) => {
+      const link = e.target.closest("a[data-file-url]");
+      if (!link) return;
+
+      const url = link.getAttribute("data-file-url");
+      const filename = link.getAttribute("data-file-name") || "";
+      const explicitlyAvailable = link.getAttribute("data-file-available") !== "false";
+
+      if (!explicitlyAvailable || !url) {
+        e.preventDefault();
+        showUnavailableDialog(filename);
+        return;
+      }
+
+      const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+      if (!isHttp) {
+        // Local file:// or WebView: let the native link open the PDF directly
+        return;
+      }
+
+      e.preventDefault();
+      try {
+        const res = await fetch(url, { method: "HEAD" });
+        if (res.status === 404) {
+          showUnavailableDialog(filename);
+        } else if (res.ok || res.status === 405 || res.status === 0) {
+          window.open(url, "_blank", "noopener");
+        } else {
+          showUnavailableDialog(filename);
+        }
+      } catch (_err) {
+        // Fallback: open the link directly unless the server explicitly returned 404
+        window.open(url, "_blank", "noopener");
+      }
+    });
+
+    // Initial render
+    renderCourses();
+  </script>
+</body>
+</html>
